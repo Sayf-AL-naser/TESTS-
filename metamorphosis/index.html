@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Metamorphosis – pp. 137–141</title>
+<style>
+:root{
+  --bg:#1c1814; --panel:#2a241e; --panel2:#352d25; --ink:#f3ead9; --muted:#bfb19a;
+  --accent:#d9a441; --accent2:#7fb3a6; --red:#d0644f; --green:#6fae6a; --line:#4a3f33;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+/* top bar */
+#bar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#14110e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#bar .title{font-weight:700;letter-spacing:.5px;color:var(--accent);margin-right:auto;font-size:18px}
+.team{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.team input{width:90px;background:transparent;border:none;color:var(--ink);font-weight:600;font-size:15px}
+.team .stars{color:var(--accent);font-weight:700;min-width:44px;text-align:center;font-size:17px}
+.team button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;width:28px;height:28px;padding:0}
+/* stage */
+#stage{flex:1;overflow:auto;padding:26px 48px 20px}
+.slide{display:none;max-width:1250px;margin:0 auto;animation:fade .4s}
+.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h1{font-size:54px;margin:.2em 0;font-family:Georgia,serif}
+h2{font-size:38px;margin:.1em 0 .4em;font-family:Georgia,serif;color:var(--accent)}
+.tag{display:inline-block;background:var(--accent2);color:#10201c;font-weight:700;border-radius:20px;padding:4px 14px;font-size:15px;letter-spacing:.5px}
+p,li{font-size:24px;line-height:1.45}
+.muted{color:var(--muted)}
+.big{font-size:30px}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+/* nav */
+#nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;background:#14110e;border-top:1px solid var(--line)}
+#nav button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 22px;font-size:18px}
+#dots{display:flex;gap:6px}
+#dots span{width:11px;height:11px;border-radius:50%;background:var(--line);cursor:pointer}
+#dots span.on{background:var(--accent)}
+.btn{background:var(--accent);color:#1c1814;border:none;border-radius:12px;padding:12px 26px;font-size:22px;font-weight:700}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+/* scenes */
+.scene-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center}
+.scene-svg{width:100%;border-radius:16px;border:1px solid var(--line);background:#2b2520}
+.scene-cap h3{font-size:30px;margin:.2em 0;font-family:Georgia,serif}
+.scene-cap .para{color:var(--accent2);font-weight:700;font-size:18px}
+.scene-cap p{font-size:24px}
+.scene-ctrl{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.scene-ctrl .btn{font-size:18px;padding:10px 16px;white-space:nowrap}
+.scene-ctrl .count{color:var(--muted);font-size:18px;margin-left:8px}
+.think{background:var(--panel2);border-left:5px solid var(--accent);padding:12px 16px;border-radius:8px;font-size:22px;margin-top:10px;display:none}
+.think.show{display:block;animation:fade .4s}
+/* legs animation */
+.leg{transform-box:fill-box;transform-origin:50% 100%;animation:wig .35s infinite alternate ease-in-out}
+.leg:nth-child(2n){animation-delay:.17s}
+.leg:nth-child(3n){animation-duration:.27s}
+.calm .leg{animation-duration:1.4s}
+@keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.rain line{animation:rain .8s linear infinite}
+@keyframes rain{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.rock{animation:rock 1.2s ease-in-out infinite alternate;transform-origin:300px 250px}
+@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.knock{animation:knock .6s ease-in-out infinite alternate}
+@keyframes knock{from{opacity:.25}to{opacity:1}}
+.shake{animation:shake .25s infinite}
+@keyframes shake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,1px)}}
+/* order game */
+.order-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ev{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;font-size:22px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:.2s}
+.ev:hover{border-color:var(--accent)}
+.ev .n{min-width:44px;height:44px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent)}
+.ev.right{border-color:var(--green)}
+.ev.wrong{border-color:var(--red)}
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.flip{perspective:900px;height:190px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--line)}
+.flip .f{background:var(--panel);font-size:24px;font-family:Georgia,serif}
+.flip .f small{display:block;color:var(--muted);font-family:"Segoe UI",sans-serif;font-size:15px;margin-top:8px}
+.flip .b{background:#24372f;transform:rotateY(180deg);font-size:21px}
+.flip .b b{color:var(--accent);font-size:24px;margin-bottom:6px}
+/* votes */
+.vote-q{font-size:30px;font-family:Georgia,serif;margin:.2em 0 .6em}
+.opts{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:52px 1fr 70px 120px;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.opt .letter{width:44px;height:44px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent)}
+.opt .txt{font-size:22px}
+.opt .bar{height:10px;border-radius:6px;background:var(--accent2);width:0;transition:width .3s;grid-column:2/3}
+.opt .num{font-size:26px;font-weight:800;text-align:center}
+.opt .pm{display:flex;gap:6px}
+.opt .pm button{width:52px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:22px}
+.opt.correct{border-color:var(--green);background:#243325}
+.opt.incorrect{opacity:.55}
+.vote-ctrl{display:flex;gap:12px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.feedback{font-size:22px;margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--panel2);display:none}
+.feedback.show{display:block;animation:fade .4s}
+/* tf quick fire */
+.tf{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.tf .s{font-size:23px}
+.tf button{border:none;border-radius:10px;padding:10px 20px;font-size:20px;font-weight:700}
+.tf .t{background:#2f4a33;color:#cfeccb}.tf .f{background:#4e2b25;color:#f2c9bf}
+.tf.ok{border-color:var(--green)}.tf.no{border-color:var(--red)}
+.tf .why{grid-column:1/-1;color:var(--muted);font-size:19px;display:none}
+.tf.ok .why,.tf.no .why{display:block}
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.timer .t{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+.timer button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:17px}
+.timer.done .t{color:var(--red);animation:knock .4s infinite alternate}
+/* word hunt */
+.hunt{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:30px;padding:10px 18px;font-size:21px;cursor:pointer}
+.chip.hit{background:#2f4a33;border-color:var(--green)}
+.chip.miss{background:#4e2b25;border-color:var(--red);text-decoration:line-through}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.plan{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.plan h4{font-size:24px;margin:.1em 0 .4em;color:var(--accent)}
+.plan .res{display:none;margin-top:10px;font-size:20px;padding:10px 12px;border-radius:10px}
+.plan.open .res{display:block;animation:fade .4s}
+.plan .res.bad{background:#4e2b25}.plan .res.meh{background:#4a4024}
+.plan .vb{display:flex;gap:8px;margin-top:10px}
+.plan .vb button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px;font-size:17px}
+.plan .vb .c{font-weight:800}
+/* meter */
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.side h4{font-size:26px;margin:0 0 10px}
+.side ul{margin:0;padding-left:22px}
+.side li{font-size:20px;display:none}
+.side li.show{display:list-item;animation:fade .4s}
+/* misc */
+.center{text-align:center}
+.hint{font-size:17px;color:var(--muted)}
+.ex{font-size:26px;font-family:Georgia,serif;background:var(--panel);border:2px dashed var(--accent);border-radius:16px;padding:22px 26px;margin:14px 0}
+textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:22px;padding:14px;font-family:inherit}
+@media (max-width:900px){.scene-wrap,.meter{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.order-list{grid-template-columns:1fr}#stage{padding:18px}}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div class="title">The Metamorphosis · pp. 137–141</div>
+  <div id="teams"></div>
+</div>
+
+<div id="stage">
+
+<!-- 0 TITLE -->
+<section class="slide" data-name="Start">
+  <span class="tag">GRADE 10 · UNIT 2 · OUTSIDERS AND OUTCASTS</span>
+  <h1>The Metamorphosis</h1>
+  <p class="big muted" style="margin-top:0">Franz Kafka · Part I · pages 137–141</p>
+  <div class="row" style="margin-top:26px">
+    <div class="card" style="flex:1;min-width:300px">
+      <h2 style="font-size:28px">Today</h2>
+      <p style="margin:0">1. <b>Recap</b> of pages 137–139<br>2. <b>Read</b> pages 139–141<br>3. Close reading, votes and a prediction</p>
+    </div>
+    <div class="card" style="flex:1;min-width:300px">
+      <h2 style="font-size:28px">Teams</h2>
+      <p style="margin:0 0 10px">Click a team name at the top to rename it. Use <b>+</b> and <b>–</b> to give stars.</p>
+      <div class="row" style="gap:10px">
+        <button class="btn ghost" onclick="setTeams(2)">2 teams</button>
+        <button class="btn ghost" onclick="setTeams(3)">3 teams</button>
+        <button class="btn ghost" onclick="setTeams(4)">4 teams</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:22px">Use the arrow keys ← → or the buttons below to move between slides.</p>
+</section>
+
+<!-- 1 RECAP SCENES -->
+<section class="slide" data-name="Recap story">
+  <span class="tag">RECAP · PAGES 137–139</span>
+  <h2>What happened so far?</h2>
+  <div class="scene-wrap" id="recapScenes"></div>
+</section>
+
+<!-- 2 ORDER GAME -->
+<section class="slide" data-name="Order">
+  <span class="tag">RECAP GAME</span>
+  <h2>Put the events in order</h2>
+  <p class="muted" style="margin-top:-8px">Students call out the next event. Click it. Green = right, red = try again.</p>
+  <div class="order-list" id="orderList"></div>
+  <div class="vote-ctrl"><button class="btn ghost" onclick="resetOrder()">Shuffle again</button><span id="orderMsg" class="big"></span></div>
+</section>
+
+<!-- 3 WHO SAID IT -->
+<section class="slide" data-name="Who said it">
+  <span class="tag">RECAP GAME</span>
+  <h2>Who said it?</h2>
+  <p class="muted" style="margin-top:-8px">Teams guess first. Click the card to check.</p>
+  <div class="flips" id="whoCards"></div>
+</section>
+
+<!-- 4 TRUE FALSE -->
+<section class="slide" data-name="True / False">
+  <span class="tag">RECAP QUICK-FIRE</span>
+  <h2>True or False?</h2>
+  <div id="tfList"></div>
+</section>
+
+<!-- 5 VOCAB -->
+<section class="slide" data-name="Vocabulary">
+  <span class="tag">NEW WORDS · PAGES 139–141</span>
+  <h2>Words to know before we read</h2>
+  <p class="muted" style="margin-top:-8px">Read the word and the hint. Guess the meaning, then flip.</p>
+  <div class="flips" id="vocab"></div>
+</section>
+
+<!-- 6 NEW SCENES -->
+<section class="slide" data-name="Read 139–141">
+  <span class="tag">READ · PARAGRAPHS 9–15 · PAGES 140–141</span>
+  <h2>Gregor tries to get out of bed</h2>
+  <div class="scene-wrap" id="newScenes"></div>
+</section>
+
+<!-- 7 CLOSE READ -->
+<section class="slide" data-name="Close read">
+  <span class="tag">CLOSE READ · PARAGRAPH 10 · PAGE 140</span>
+  <h2>Word hunt: how is Gregor moving?</h2>
+  <p>Find words and phrases in paragraph 10 that describe <b>how Gregor moves</b>. Click each one a team finds. Words that are <b>not</b> about his movement get crossed out.</p>
+  <div class="hunt" id="hunt"></div>
+  <div class="row" style="margin-top:22px;align-items:flex-start">
+    <div class="card" style="flex:1;min-width:320px">
+      <p style="margin:0"><b style="color:var(--accent)">QUESTION:</b> What do these details suggest about Gregor's ability to control his new body?</p>
+      <div class="think" id="cr1">He <b>can't</b> control it. The legs move on their own, they fight each other, and every try ends in pain or failure.</div>
+      <button class="btn ghost" style="margin-top:10px;font-size:18px" onclick="show('cr1')">Show an answer</button>
+    </div>
+    <div class="card" style="flex:1;min-width:320px">
+      <p style="margin:0"><b style="color:var(--accent)">CONCLUDE:</b> What is the effect of this word choice?</p>
+      <div class="think" id="cr2">The reader <b>feels</b> Gregor's panic and helplessness. Simple actions like getting out of bed become a huge, painful struggle.</div>
+      <button class="btn ghost" style="margin-top:10px;font-size:18px" onclick="show('cr2')">Show an answer</button>
+    </div>
+  </div>
+  <div style="margin-top:16px" data-timer="120"></div>
+</section>
+
+<!-- 8 PLANS -->
+<section class="slide" data-name="Gregor's plans">
+  <span class="tag">PARAGRAPHS 11–15</span>
+  <h2>Gregor's three plans. Will they work?</h2>
+  <p class="muted" style="margin-top:-8px">Count hands for "Yes" and "No", then reveal what happens.</p>
+  <div class="plans" id="plans"></div>
+</section>
+
+<!-- 9 BIG QUESTION -->
+<section class="slide" data-name="Big question">
+  <span class="tag">CLOSE READ · PAGE 138</span>
+  <h2>What worries Gregor more?</h2>
+  <div class="meter">
+    <div class="side" id="sideBody"><h4>🪲 His new body</h4><ul></ul></div>
+    <div class="side" id="sideJob"><h4>💼 His job and family</h4><ul></ul></div>
+  </div>
+  <div class="vote-ctrl">
+    <button class="btn" onclick="addWorry()">Add a detail</button>
+    <span class="hint" id="worryCount"></span>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <p style="margin:0"><b style="color:var(--accent)">QUESTION:</b> Why does Kafka write so much more about Gregor's <i>thoughts</i> than about his <i>physical change</i>?</p>
+    <div class="think" id="bq">Gregor acts as if the change is a small problem. He worries about trains, his boss and money, not about being an insect. This makes the story strange, and even funny, and it shows how much his job controls his life. He is already treated like a machine for work, not a person.</div>
+    <div class="row" style="gap:12px;margin-top:10px;align-items:center">
+      <button class="btn ghost" style="font-size:18px" onclick="show('bq')">Show an answer</button>
+      <div data-timer="180"></div>
+    </div>
+  </div>
+</section>
+
+<!-- 10 PREDICT -->
+<section class="slide" data-name="Predict">
+  <span class="tag">PREDICTION</span>
+  <div class="vote" id="predict"></div>
+  <p class="hint">Gregor thinks someone from the office will come before quarter past seven. We'll check the class prediction next lesson.</p>
+</section>
+
+<!-- 11 EXIT -->
+<section class="slide" data-name="Exit ticket">
+  <span class="tag">EXIT TICKET</span>
+  <h2>Before you leave</h2>
+  <div class="ex">Finish the sentence in your notebook:<br><br>
+  "Gregor's biggest problem this morning is not his body, it is ________ because ________."</div>
+  <div data-timer="180"></div>
+  <h2 style="margin-top:26px;font-size:30px">⭐ Team stars</h2>
+  <div class="row" id="finalScores"></div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(cur-1)">← Back</button>
+  <div id="dots"></div>
+  <button onclick="go(cur+1)">Next →</button>
+</div>
+
+<script>
+/* ---------- storage (safe) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('meta137_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('meta137_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- teams ---------- */
+let teams=store.get('teams',[{n:'Team A',s:0},{n:'Team B',s:0},{n:'Team C',s:0},{n:'Team D',s:0}]);
+function setTeams(k){const names=['Team A','Team B','Team C','Team D'];
+  teams=names.slice(0,k).map((n,i)=>teams[i]||{n,s:0});saveTeams();drawTeams();}
+function saveTeams(){store.set('teams',teams);drawFinal();}
+function drawTeams(){const el=document.getElementById('teams');el.style.display='flex';el.style.gap='10px';el.innerHTML='';
+  teams.forEach((t,i)=>{const d=document.createElement('div');d.className='team';
+    d.innerHTML=`<input value="${t.n}"><button>–</button><span class="stars">⭐ ${t.s}</span><button>+</button>`;
+    d.querySelector('input').onchange=e=>{t.n=e.target.value;saveTeams()};
+    const b=d.querySelectorAll('button');b[0].onclick=()=>{t.s=Math.max(0,t.s-1);saveTeams();drawTeams()};
+    b[1].onclick=()=>{t.s++;saveTeams();drawTeams()};el.appendChild(d)});drawFinal();}
+function drawFinal(){const el=document.getElementById('finalScores');if(!el)return;
+  const max=Math.max(...teams.map(t=>t.s));
+  el.innerHTML=teams.map(t=>`<div class="card center" style="min-width:180px;${t.s===max&&max>0?'border-color:var(--accent)':''}"><div class="big">${t.n}</div><div style="font-size:44px;color:var(--accent);font-weight:800">⭐ ${t.s}</div>${t.s===max&&max>0?'<div>🏆</div>':''}</div>`).join('');}
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('span');d.title=s.dataset.name;d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){if(i<0||i>=slides.length)return;cur=i;slides.forEach((s,j)=>s.classList.toggle('on',j===i));
+  [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));document.getElementById('stage').scrollTop=0;}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+function show(id){document.getElementById(id).classList.add('show')}
+
+/* ---------- timers ---------- */
+document.querySelectorAll('[data-timer]').forEach(el=>{const total=+el.dataset.timer;let left=total,iv=null;
+  el.innerHTML=`<div class="timer"><span>⏱</span><span class="t"></span><button>Start</button><button>Reset</button></div>`;
+  const box=el.firstChild,t=box.querySelector('.t'),[bs,br]=box.querySelectorAll('button');
+  const draw=()=>{t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')};draw();
+  bs.onclick=()=>{if(iv){clearInterval(iv);iv=null;bs.textContent='Start';return}
+    bs.textContent='Pause';iv=setInterval(()=>{left--;draw();if(left<=0){clearInterval(iv);iv=null;box.classList.add('done');bs.textContent='Start'}},1000)};
+  br.onclick=()=>{clearInterval(iv);iv=null;left=total;box.classList.remove('done');bs.textContent='Start';draw()};});
+
+/* ---------- SVG scene builder ---------- */
+function clock(h,m,x,y){const ma=m*6,ha=(h%12)*30+m*.5;
+  return `<g transform="translate(${x},${y})"><circle r="30" fill="#f3ead9" stroke="#8a6d3b" stroke-width="5"/>
+  <circle cx="-22" cy="-28" r="9" fill="#c9a24e"/><circle cx="22" cy="-28" r="9" fill="#c9a24e"/>
+  <line x1="0" y1="0" x2="0" y2="-24" stroke="#222" stroke-width="2.5" transform="rotate(${ma})"/>
+  <line x1="0" y1="0" x2="0" y2="-15" stroke="#222" stroke-width="4" transform="rotate(${ha})"/><circle r="3" fill="#222"/>
+  <text y="52" text-anchor="middle" font-size="15" fill="#f3ead9" font-family="Segoe UI">${h}:${String(m).padStart(2,'0')}</text></g>`}
+function windowSvg(w){let inner='';
+  if(w==='rain'){inner='<g class="rain">'+Array.from({length:9},(_,i)=>`<line x1="${492+i*11}" y1="${50+(i%3)*14}" x2="${488+i*11}" y2="${66+(i%3)*14}" stroke="#9fc3d6" stroke-width="2" style="animation-delay:${i*.09}s"/>`).join('')+'</g>'}
+  if(w==='fog'){inner=`<rect x="485" y="40" width="110" height="110" fill="#d9d9d9" opacity=".75"/><ellipse cx="520" cy="90" rx="40" ry="12" fill="#fff" opacity=".5"/><ellipse cx="565" cy="120" rx="35" ry="10" fill="#fff" opacity=".5"/>`}
+  return `<rect x="480" y="35" width="120" height="120" fill="#5d7486" stroke="#6b4f33" stroke-width="8"/>${inner}<line x1="540" y1="35" x2="540" y2="155" stroke="#6b4f33" stroke-width="5"/><line x1="480" y1="95" x2="600" y2="95" stroke="#6b4f33" stroke-width="5"/>`}
+function bug(opts){const {x=300,y=232,rot=0,calm=false,cls=''}=opts;
+  let legs='';for(let i=0;i<6;i++){const lx=-55+i*22;legs+=`<g class="leg"><line x1="${lx}" y1="-14" x2="${lx-6}" y2="-44" stroke="#3a2412" stroke-width="5" stroke-linecap="round"/></g>`}
+  return `<g transform="translate(${x},${y}) rotate(${rot})" class="${calm?'calm':''} ${cls}">${legs}
+  <ellipse cx="0" cy="0" rx="78" ry="30" fill="#7a4a24" stroke="#3a2412" stroke-width="4"/>
+  ${[-40,-15,10,35].map(a=>`<path d="M${a} -28 Q${a+6} 0 ${a} 28" stroke="#3a2412" stroke-width="3" fill="none"/>`).join('')}
+  <circle cx="-86" cy="4" r="16" fill="#5e3818" stroke="#3a2412" stroke-width="4"/>
+  <line x1="-96" y1="-8" x2="-118" y2="-26" stroke="#3a2412" stroke-width="3"/><line x1="-92" y1="-11" x2="-106" y2="-34" stroke="#3a2412" stroke-width="3"/></g>`}
+function room(parts){const {weather='none',time,bugOpts={},extra='',doors='',picture=true,shake=false}=parts;
+  return `<svg class="scene-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="400" fill="#3a3129"/><rect y="300" width="640" height="100" fill="#4a3b2e"/>
+  ${windowSvg(weather)}
+  ${picture?`<g transform="translate(330,48)"><rect width="70" height="86" fill="#c9a24e"/><rect x="7" y="7" width="56" height="72" fill="#e9dcc3"/><circle cx="35" cy="30" r="11" fill="#7a5a3a"/><rect x="18" y="16" width="34" height="10" rx="5" fill="#5a3f28"/><rect x="16" y="46" width="38" height="22" rx="9" fill="#5a3f28"/></g>`:''}
+  ${doors}
+  <g ${shake?'class="shake"':''}>
+  <rect x="150" y="215" width="330" height="70" rx="10" fill="#8c6a4a"/><rect x="140" y="170" width="22" height="130" fill="#6b4f33"/><rect x="468" y="190" width="22" height="110" fill="#6b4f33"/>
+  <rect x="160" y="205" width="300" height="24" rx="8" fill="#e9dcc3"/>
+  ${bug(bugOpts)}
+  </g>
+  ${time?clock(time[0],time[1],80,140):''}
+  ${extra}</svg>`}
+const doorL=(t)=>`<rect x="14" y="200" width="56" height="100" fill="#5b4430" stroke="#2f2216" stroke-width="3"/><circle cx="60" cy="252" r="4" fill="#c9a24e"/>${t?`<text x="44" y="190" text-anchor="middle" font-size="16" fill="#f3ead9" class="knock">${t}</text>`:''}`;
+const doorR=(t)=>`<rect x="570" y="200" width="56" height="100" fill="#5b4430" stroke="#2f2216" stroke-width="3"/><circle cx="580" cy="252" r="4" fill="#c9a24e"/>${t?`<text x="598" y="190" text-anchor="middle" font-size="16" fill="#f3ead9" class="knock">${t}</text>`:''}`;
+const bubble=(x,y,txt,w=200)=>`<g><rect x="${x}" y="${y}" width="${w}" height="44" rx="14" fill="#f3ead9"/><text x="${x+w/2}" y="${y+28}" text-anchor="middle" font-size="16" fill="#1c1814" font-family="Segoe UI">${txt}</text></g>`;
+
+function sceneBlock(containerId,scenes){const box=document.getElementById(containerId);let i=0;
+  box.innerHTML=`<div class="svgslot"></div><div class="scene-cap"><div class="para"></div><h3></h3><p></p>
+  <div class="think"></div><div class="scene-ctrl"><button class="btn ghost">←</button><button class="btn">Next scene →</button><button class="btn ghost ask">❓ Ask the class</button><span class="count"></span></div></div>`;
+  const slot=box.querySelector('.svgslot'),para=box.querySelector('.para'),h=box.querySelector('h3'),p=box.querySelector('p'),th=box.querySelector('.think'),c=box.querySelector('.count');
+  const [bb,bn,ba]=box.querySelectorAll('button');
+  function draw(){const s=scenes[i];slot.innerHTML=s.svg;para.textContent=s.para;h.textContent=s.title;p.innerHTML=s.text;
+    th.innerHTML='<b>Ask:</b> '+s.ask;th.classList.remove('show');c.textContent=`Scene ${i+1} of ${scenes.length}`;}
+  bb.onclick=()=>{if(i>0){i--;draw()}};bn.onclick=()=>{if(i<scenes.length-1){i++;draw()}};ba.onclick=()=>th.classList.add('show');draw();}
+
+/* ---------- recap scenes (pp. 137–139) ---------- */
+sceneBlock('recapScenes',[
+ {para:'Paragraph 1 · page 137',title:'A terrible morning',svg:room({bugOpts:{}}),
+  text:'Gregor Samsa wakes up from anxious dreams and finds he has turned into a <b>giant insect</b>, with a hard back, a brown belly and many thin legs waving in the air.',
+  ask:'How would YOU react if you woke up like this?'},
+ {para:'Paragraph 2 · page 137',title:'"It was no dream"',svg:room({bugOpts:{calm:true},extra:bubble(170,70,'What\'s happened to me?',220)}),
+  text:'He looks around his ordinary room: his cloth samples (he is a <b>traveling salesman</b>) and a picture of a woman in fur that he cut from a magazine.',
+  ask:'What is Gregor\'s job? What clues in the room tell us?'},
+ {para:'Paragraphs 3–4 · page 138',title:'Rain, and a job he hates',svg:room({weather:'rain',bugOpts:{},extra:bubble(150,70,'What a demanding job!',220)}),
+  text:'The rainy weather makes him sad. He tries a hundred times to roll onto his right side but can\'t. Then he complains about his tiring job: always traveling, bad food, no real friends.',
+  ask:'What does Gregor complain about? Is it his body or his job?'},
+ {para:'Paragraph 5 · page 138',title:'Trapped by debt',svg:room({weather:'rain',bugOpts:{calm:true},extra:bubble(140,60,'5 or 6 more years…',200)}),
+  text:'He would quit and tell the boss what he thinks, but his <b>parents owe the boss money</b>. He must keep working for 5 or 6 more years to pay it off.',
+  ask:'Why can\'t Gregor quit his job?'},
+ {para:'Paragraph 6 · pages 138–139',title:'Late!',svg:room({time:[6,45],bugOpts:{},extra:bubble(160,60,'My train left at five!',210)}),
+  text:'The alarm clock says <b>6:45</b>. He missed the 5 o\'clock train. The next one is at 7. He thinks about calling in sick, but in 5 years he has never been sick.',
+  ask:'Why is Gregor afraid to say he is sick?'},
+ {para:'Paragraphs 7–8 · page 139',title:'Knock, knock, knock',svg:room({time:[6,45],bugOpts:{},doors:doorL('Mother · Father')+doorR('Sister'),extra:bubble(200,60,'I\'ll be ready right away!',220)}),
+  text:'His <b>mother</b>, then his <b>father</b>, then his <b>sister</b> knock. His voice has a strange <b>squeak</b> in it. His sister begs him to open the door, but it is <b>locked</b>.',
+  ask:'Why is it lucky for Gregor that the door is locked? Will it stay lucky?'}
+]);
+
+/* ---------- order game ---------- */
+const events=['Gregor wakes up as a giant insect.','He looks at the picture of the woman in fur.','He tries to roll onto his right side.','He complains about his job and his boss.','He sees the clock: it is 6:45.','His mother knocks and his voice squeaks.','His sister whispers, "Open the door."'];
+let need=0;
+function resetOrder(){need=0;document.getElementById('orderMsg').textContent='';
+  const sh=events.map((e,i)=>({e,i})).sort(()=>Math.random()-.5);
+  document.getElementById('orderList').innerHTML=sh.map(o=>`<div class="ev" data-i="${o.i}"><span class="n">?</span><span>${o.e}</span></div>`).join('');
+  document.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{if(el.classList.contains('right'))return;
+    if(+el.dataset.i===need){el.classList.add('right');el.querySelector('.n').textContent=need+1;need++;
+      if(need===events.length)document.getElementById('orderMsg').textContent='🎉 Perfect order! Give a star.';}
+    else{el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),700)}});}
+resetOrder();
+
+/* ---------- who said it ---------- */
+const who=[['"It\'s quarter to seven. Don\'t you want to be on your way?"','Mother','Her soft, gentle knock.'],
+ ['"Gregor, Gregor, what\'s going on?"','Father','He knocks hard, with his fist.'],
+ ['"Are you all right? Do you need anything?"','Sister','She knocks lightly. She cares about him.'],
+ ['"Yes, yes, thank you, Mother. I\'m getting up right away."','Gregor','His voice has a painful squeak in it.'],
+ ['"Open the door, I beg you."','Sister','She whispers. Gregor does NOT open it.'],
+ ['"What a demanding job I\'ve chosen!"','Gregor','He hates traveling for work.']];
+document.getElementById('whoCards').innerHTML=who.map(w=>`<div class="flip" onclick="this.classList.toggle('on')"><div class="in"><div class="f">${w[0]}<small>Who said it?</small></div><div class="b"><b>${w[1]}</b>${w[2]}</div></div></div>`).join('');
+
+/* ---------- T/F ---------- */
+const tfs=[['Gregor works as a traveling salesman.',true,'True: he has cloth samples and travels for work.'],
+ ['Gregor is happy with his job.',false,'False: he calls it "demanding" and hates the stress.'],
+ ['Gregor\'s parents owe his boss money.',true,'True: that is why he can\'t quit yet.'],
+ ['The alarm clock did not ring at all.',false,'False: it was set for four and it rang. He slept through it.'],
+ ['Gregor has been sick many times in five years.',false,'False: he has never been sick, so calling in sick would look suspicious.'],
+ ['Gregor opens the door for his sister.',false,'False: he locks his doors at night, and he keeps it locked.']];
+document.getElementById('tfList').innerHTML=tfs.map((t,i)=>`<div class="tf" id="tf${i}"><span class="s">${i+1}. ${t[0]}</span><button class="t" onclick="tf(${i},true)">TRUE</button><button class="f" onclick="tf(${i},false)">FALSE</button><span class="why">${t[2]}</span></div>`).join('');
+function tf(i,a){const el=document.getElementById('tf'+i);el.classList.remove('ok','no');el.classList.add(a===tfs[i][1]?'ok':'no')}
+
+/* ---------- vocab ---------- */
+const vocab=[['melancholy','The rain made him feel melancholy. (p.138)','sad, gloomy'],
+ ['impractical','Sleeping on his right side was impractical. (p.138)','not possible or not sensible to do'],
+ ['dissipate','He hoped his fantasies would dissipate. (p.140)','slowly disappear, fade away'],
+ ['occupational illness','A chill is an occupational illness of salesmen. (p.140)','a sickness caused by your job'],
+ ['incessantly','His little legs moved incessantly. (p.140)','without stopping'],
+ ['agitation','The legs moved in painful agitation. (p.140)','nervous, wild movement'],
+ ['frantic','He became almost frantic. (p.140)','wild with fear or worry'],
+ ['arbitrary','He couldn\'t control this arbitrary movement. (p.140)','random, without a reason or plan'],
+ ['reservation','His greatest reservation was the loud noise. (p.141)','a doubt or worry']];
+document.getElementById('vocab').innerHTML=vocab.map(v=>`<div class="flip" onclick="this.classList.toggle('on')"><div class="in"><div class="f">${v[0]}<small>${v[1]}</small></div><div class="b"><b>${v[0]}</b>${v[2]}</div></div></div>`).join('');
+
+/* ---------- new scenes (pp. 139–141) ---------- */
+sceneBlock('newScenes',[
+ {para:'Paragraph 9 · page 140',title:'"It\'s just a cold"',svg:room({time:[6,45],bugOpts:{calm:true},extra:bubble(150,60,'Just a chill… salesmen get them.',260)}),
+  text:'Gregor plans to get up calmly, get dressed and have breakfast first. He tells himself the change in his voice is only a <b>cold</b>, the kind traveling salesmen often get.',
+  ask:'Do you believe Gregor? Why is he pretending everything is normal?'},
+ {para:'Paragraph 10 · page 140',title:'Legs out of control',svg:room({time:[6,50],bugOpts:{}}),
+  text:'Throwing off the blanket is easy. But he is too wide, and instead of arms and hands he has <b>many small legs</b> that move all the time and do not obey him.',
+  ask:'Find the words that show he cannot control his legs.'},
+ {para:'Paragraph 11 · page 140',title:'Plan 1: lower body first',svg:room({time:[6,55],bugOpts:{x:400,rot:10},shake:true,extra:`<text x="470" y="185" font-size="40" fill="#d0644f" class="knock">💥</text>`}),
+  text:'He tries to move his lower body out first. It is slow and heavy. He gets <b>frantic</b>, throws himself forward, and <b>hits the bedpost</b> hard. Terrible pain!',
+  ask:'What does the pain teach Gregor about his body?'},
+ {para:'Paragraph 12 · page 140',title:'Plan 2: head first',svg:room({time:[6,58],bugOpts:{x:230,rot:-12},extra:bubble(60,60,'If I fall, I\'ll hurt my head!',240)}),
+  text:'Next he turns his head toward the edge and his heavy body follows. But when his head hangs over the edge, he is <b>afraid of falling</b> and knocking himself out. He stays in bed.',
+  ask:'Why is Gregor scared to continue?'},
+ {para:'Paragraph 13 · pages 140–141',title:'Seven o\'clock and fog',svg:room({weather:'fog',time:[7,0],bugOpts:{calm:true},extra:bubble(150,60,'Already seven, and still such a fog.',280)}),
+  text:'His legs fight each other again. He looks out of the window, but thick <b>morning fog</b> hides the street. The clock strikes <b>seven</b>. He lies still, as if waiting for life to go back to normal.',
+  ask:'How does the fog match Gregor\'s feelings?'},
+ {para:'Paragraph 14 · page 141',title:'Plan 3: rock out of bed',svg:room({weather:'fog',time:[7,5],bugOpts:{cls:'rock'},extra:bubble(130,60,'Out of bed before 7:15!',230)}),
+  text:'Someone from the <b>office</b> will come to check on him. So he decides to be out of bed by <b>quarter past seven</b>. He starts rocking his whole body. His back is hard, so it should be safe. He only worries about the loud noise.',
+  ask:'Who does Gregor think will come? Why does that scare him?'},
+ {para:'Paragraph 15 · page 141',title:'"If only someone helped…"',svg:room({weather:'fog',time:[7,10],bugOpts:{cls:'rock'},doors:doorL('Father?')+doorR('Maid?')}),
+  text:'Rocking feels <b>more like a game</b> than hard work. He thinks how easy it would be if two strong people, his <b>father and the servant girl</b>, came and lifted him out.',
+  ask:'Gregor wants help, but he keeps the door locked. Why?'}
+]);
+
+/* ---------- word hunt ---------- */
+const hunt=[['unusually wide',1],['many small limbs',1],['incessantly moving',1],['unable to control',1],['excessively painful agitation',1],['as if left free',1],['throw aside the blanket',1],['the onset of a real chill',0],['have breakfast',0],['traveling salesman',0],['morning mist',0]].sort(()=>Math.random()-.5);
+document.getElementById('hunt').innerHTML=hunt.map(h=>`<span class="chip" data-r="${h[1]}">${h[0]}</span>`).join('');
+document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.add(c.dataset.r==='1'?'hit':'miss'));
+
+/* ---------- plans ---------- */
+const plans=[['Plan 1','Get the <b>lower body</b> out of bed first.','bad','💥 It is too heavy and slow. He hurls himself forward and smashes into the bedpost. Huge pain.'],
+ ['Plan 2','Turn the <b>head</b> toward the edge and let the body follow.','meh','😰 It works at first! But with his head over the edge he is too scared of falling and getting knocked out. He stops.'],
+ ['Plan 3','<b>Rock</b> the whole body from side to side until he falls out.','meh','🎢 It feels almost like a game. His hard back might protect him… but the fall will make a loud noise. Will the family hear? To be continued…']];
+document.getElementById('plans').innerHTML=plans.map((p,i)=>`<div class="plan" id="plan${i}"><h4>${p[0]}</h4><p style="font-size:21px;margin:0">${p[1]}</p>
+<div class="vb"><button onclick="pv(${i},0)">👍 Yes <span class="c" id="py${i}">0</span></button><button onclick="pv(${i},1)">👎 No <span class="c" id="pn${i}">0</span></button></div>
+<button class="btn" style="margin-top:10px;width:100%;font-size:18px" onclick="document.getElementById('plan${i}').classList.add('open')">Reveal</button>
+<div class="res ${p[2]}">${p[3]}</div></div>`).join('');
+const pvotes=plans.map(()=>[0,0]);
+function pv(i,k){pvotes[i][k]++;document.getElementById((k?'pn':'py')+i).textContent=pvotes[i][k]}
+
+/* ---------- worry meter ---------- */
+const worries=[['job','He worries about missing the 5 o\'clock train.'],['body','He can\'t roll onto his right side.'],['job','He complains about his demanding job.'],
+ ['job','He worries the boss will get angry.'],['job','He has to pay off his parents\' debt.'],['body','He sees his legs wriggling.'],['job','He thinks about the insurance doctor calling him lazy.'],
+ ['body','He has a strange itch with white spots.'],['job','He decides to get out before someone from the office comes.']];
+let wi=0;
+function addWorry(){if(wi>=worries.length)return;const [s,t]=worries[wi++];
+  const ul=document.querySelector(s==='job'?'#sideJob ul':'#sideBody ul');const li=document.createElement('li');li.textContent=t;li.className='show';ul.appendChild(li);
+  const j=worries.slice(0,wi).filter(w=>w[0]==='job').length;document.getElementById('worryCount').textContent=`Body: ${wi-j}   ·   Job and family: ${j}`+(wi===worries.length?'   → Which side wins?':'');}
+
+/* ---------- prediction vote ---------- */
+function makeVote(id,q,opts){const el=document.getElementById(id);const counts=store.get('vote_'+id,opts.map(()=>0));
+  el.innerHTML=`<div class="vote-q">${q}</div><div class="opts">${opts.map((o,i)=>`<div class="opt"><span class="letter">${'ABCD'[i]}</span><div><div class="txt">${o}</div><div class="bar"></div></div><span class="num">0</span><span class="pm"><button>–</button><button>+</button></span></div>`).join('')}</div>
+  <div class="vote-ctrl"><button class="btn ghost" data-r>Clear votes</button></div>`;
+  const rows=[...el.querySelectorAll('.opt')];
+  const draw=()=>{const max=Math.max(1,...counts);rows.forEach((r,i)=>{r.querySelector('.num').textContent=counts[i];r.querySelector('.bar').style.width=(counts[i]/max*100)+'%'});store.set('vote_'+id,counts)};
+  rows.forEach((r,i)=>{const [m,p]=r.querySelectorAll('.pm button');m.onclick=()=>{counts[i]=Math.max(0,counts[i]-1);draw()};p.onclick=()=>{counts[i]++;draw()}});
+  el.querySelector('[data-r]').onclick=()=>{counts.fill(0);draw()};draw();}
+makeVote('predict','What will happen next?',['Someone from the office arrives at the door.','Gregor falls out of bed with a loud crash.','His family breaks the door open.','Gregor gets up and goes to work as normal.']);
+
+drawTeams();go(0);
+</script>
+</body>
+</html>
