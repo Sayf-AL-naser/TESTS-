@@ -60,7 +60,7 @@ p,li{font-size:24px;line-height:1.45}
 @keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .rain line{animation:rain .8s linear infinite}
 @keyframes rain{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
-.rock{animation:rock 1.2s ease-in-out infinite alternate;transform-origin:300px 250px}
+.rock{animation:rock 1.2s ease-in-out infinite alternate;transform-box:view-box;transform-origin:300px 250px}
 @keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
 .knock{animation:knock .6s ease-in-out infinite alternate}
 @keyframes knock{from{opacity:.25}to{opacity:1}}
@@ -139,6 +139,10 @@ p,li{font-size:24px;line-height:1.45}
 .ex{font-size:26px;font-family:Georgia,serif;background:var(--panel);border:2px dashed var(--accent);border-radius:16px;padding:22px 26px;margin:14px 0}
 textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:22px;padding:14px;font-family:inherit}
 @media (max-width:900px){.scene-wrap,.meter{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.order-list{grid-template-columns:1fr}#stage{padding:18px}}
+.slide{position:relative}
+.reset-slide{position:absolute;top:0;right:0;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:17px}
+.reset-slide:hover{border-color:var(--accent)}
+.mini{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:16px}
 </style>
 </head>
 <body>
@@ -155,7 +159,7 @@ textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);bo
   <span class="tag">GRADE 10 · UNIT 2 · OUTSIDERS AND OUTCASTS</span>
   <h1>The Metamorphosis</h1>
   <p class="big muted" style="margin-top:0">Franz Kafka · Part I · pages 137–141</p>
-  <button class="btn" id="fsBtn" onclick="toggleFS()" style="font-size:24px;padding:14px 30px">⛶ Full screen</button>
+  <button class="btn" id="fsBtn" onclick="toggleFS()" style="font-size:24px;padding:14px 30px">Full screen</button>
   <div class="row" style="margin-top:26px">
     <div class="card" style="flex:1;min-width:300px">
       <h2 style="font-size:28px">Today</h2>
@@ -187,7 +191,7 @@ textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);bo
   <h2>Put the events in order</h2>
   <p class="muted" style="margin-top:-8px">Students call out the next event. Click it. Green = right, red = try again.</p>
   <div class="order-list" id="orderList"></div>
-  <div class="vote-ctrl"><button class="btn ghost" onclick="resetOrder()">Shuffle again</button><span id="orderMsg" class="big"></span></div>
+  <div class="vote-ctrl"><button class="btn ghost" onclick="undoOrder()">↶ Undo last</button><button class="btn ghost" onclick="resetOrder()">Start again</button><span id="orderMsg" class="big"></span></div>
 </section>
 
 <!-- 3 WHO SAID IT -->
@@ -254,11 +258,11 @@ textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);bo
   <span class="tag">CLOSE READ · PAGE 138</span>
   <h2>What worries Gregor more?</h2>
   <div class="meter">
-    <div class="side" id="sideBody"><h4>🪲 His new body</h4><ul></ul></div>
-    <div class="side" id="sideJob"><h4>💼 His job and family</h4><ul></ul></div>
+    <div class="side" id="sideBody"><h4>His new body</h4><ul></ul></div>
+    <div class="side" id="sideJob"><h4>His job and family</h4><ul></ul></div>
   </div>
   <div class="vote-ctrl">
-    <button class="btn" onclick="addWorry()">Add a detail</button>
+    <button class="btn" onclick="addWorry()">Add a detail</button><button class="btn ghost" onclick="undoWorry()">↶ Undo last</button>
     <span class="hint" id="worryCount"></span>
   </div>
   <div class="card" style="margin-top:16px">
@@ -285,7 +289,7 @@ textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);bo
   <div class="ex">Finish the sentence in your notebook:<br><br>
   "Gregor's biggest problem this morning is not his body, it is ________ because ________."</div>
   <div data-timer="180"></div>
-  <h2 style="margin-top:26px;font-size:30px">⭐ Team stars</h2>
+  <h2 style="margin-top:26px;font-size:30px">★ Team stars</h2>
   <div class="row" id="finalScores"></div>
 </section>
 
@@ -309,13 +313,13 @@ function setTeams(k){const names=['Team A','Team B','Team C','Team D'];
 function saveTeams(){store.set('teams',teams);drawFinal();}
 function drawTeams(){const el=document.getElementById('teams');el.style.display='flex';el.style.gap='10px';el.innerHTML='';
   teams.forEach((t,i)=>{const d=document.createElement('div');d.className='team';
-    d.innerHTML=`<input value="${t.n}"><button>–</button><span class="stars">⭐ ${t.s}</span><button>+</button>`;
+    d.innerHTML=`<input value="${t.n}"><button>–</button><span class="stars">★ ${t.s}</span><button>+</button>`;
     d.querySelector('input').onchange=e=>{t.n=e.target.value;saveTeams()};
     const b=d.querySelectorAll('button');b[0].onclick=()=>{t.s=Math.max(0,t.s-1);saveTeams();drawTeams()};
     b[1].onclick=()=>{t.s++;saveTeams();drawTeams()};el.appendChild(d)});drawFinal();}
 function drawFinal(){const el=document.getElementById('finalScores');if(!el)return;
   const max=Math.max(...teams.map(t=>t.s));
-  el.innerHTML=teams.map(t=>`<div class="card center" style="min-width:180px;${t.s===max&&max>0?'border-color:var(--accent)':''}"><div class="big">${t.n}</div><div style="font-size:44px;color:var(--accent);font-weight:800">⭐ ${t.s}</div>${t.s===max&&max>0?'<div>🏆</div>':''}</div>`).join('');}
+  el.innerHTML=teams.map(t=>`<div class="card center" style="min-width:180px;${t.s===max&&max>0?'border-color:var(--accent)':''}"><div class="big">${t.n}</div><div style="font-size:44px;color:var(--accent);font-weight:800">★ ${t.s}</div>${t.s===max&&max>0?'<div><b>Winner</b></div>':''}</div>`).join('');}
 
 /* ---------- navigation ---------- */
 const slides=[...document.querySelectorAll('.slide')];let cur=0;
@@ -326,12 +330,25 @@ function go(i){if(i<0||i>=slides.length)return;cur=i;slides.forEach((s,j)=>s.cla
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
   if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
 function toggleFS(){try{if(!document.fullscreenElement){(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}}
-document.addEventListener('fullscreenchange',()=>{document.getElementById('fsBtn').textContent=document.fullscreenElement?'✕ Exit full screen':'⛶ Full screen'});
-function show(id){document.getElementById(id).classList.add('show')}
+document.addEventListener('fullscreenchange',()=>{document.getElementById('fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+function show(id){document.getElementById(id).classList.toggle('show')}
+/* ---------- undo / reset for every slide ---------- */
+const slideResets=new Map();
+function onReset(el,fn){const s=(typeof el==='string'?document.getElementById(el):el).closest('.slide');if(!slideResets.has(s))slideResets.set(s,[]);slideResets.get(s).push(fn);}
+function resetSlide(s){s.querySelectorAll('.think.show,.feedback.show').forEach(e=>e.classList.remove('show'));
+  s.querySelectorAll('.flip.on').forEach(e=>e.classList.remove('on'));
+  s.querySelectorAll('.tf').forEach(e=>e.classList.remove('ok','no'));
+  s.querySelectorAll('.chip.hit,.chip.miss').forEach(e=>{if(!e.classList.contains('pc'))e.classList.remove('hit','miss')});
+  s.querySelectorAll('.timer').forEach(t=>t.querySelectorAll('button')[1].click());
+  (slideResets.get(s)||[]).forEach(f=>f());}
+function addResetButtons(){slides.forEach((s,i)=>{if(i===0||s.querySelector('.reset-slide'))return;
+  if(!s.querySelector('.think,.feedback,.flip,.tf,.chip,.timer,.opt,.ev,.plan,.rm')&&!slideResets.has(s))return;
+  const b=document.createElement('button');b.className='reset-slide';b.textContent='↺ Reset this slide';b.onclick=()=>resetSlide(s);s.prepend(b);});}
+
 
 /* ---------- timers ---------- */
 document.querySelectorAll('[data-timer]').forEach(el=>{const total=+el.dataset.timer;let left=total,iv=null;
-  el.innerHTML=`<div class="timer"><span>⏱</span><span class="t"></span><button>Start</button><button>Reset</button></div>`;
+  el.innerHTML=`<div class="timer"><span class="t"></span><button>Start</button><button>Reset</button></div>`;
   const box=el.firstChild,t=box.querySelector('.t'),[bs,br]=box.querySelectorAll('button');
   const draw=()=>{t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')};draw();
   bs.onclick=()=>{if(iv){clearInterval(iv);iv=null;bs.textContent='Start';return}
@@ -351,11 +368,11 @@ function windowSvg(w){let inner='';
   return `<rect x="480" y="35" width="120" height="120" fill="#5d7486" stroke="#6b4f33" stroke-width="8"/>${inner}<line x1="540" y1="35" x2="540" y2="155" stroke="#6b4f33" stroke-width="5"/><line x1="480" y1="95" x2="600" y2="95" stroke="#6b4f33" stroke-width="5"/>`}
 function bug(opts){const {x=300,y=232,rot=0,calm=false,cls=''}=opts;
   let legs='';for(let i=0;i<6;i++){const lx=-55+i*22;legs+=`<g class="leg"><line x1="${lx}" y1="-14" x2="${lx-6}" y2="-44" stroke="#3a2412" stroke-width="5" stroke-linecap="round"/></g>`}
-  return `<g transform="translate(${x},${y}) rotate(${rot})" class="${calm?'calm':''} ${cls}">${legs}
+  return `<g class="${cls}"><g transform="translate(${x},${y}) rotate(${rot})" class="${calm?'calm':''}">${legs}
   <ellipse cx="0" cy="0" rx="78" ry="30" fill="#7a4a24" stroke="#3a2412" stroke-width="4"/>
   ${[-40,-15,10,35].map(a=>`<path d="M${a} -28 Q${a+6} 0 ${a} 28" stroke="#3a2412" stroke-width="3" fill="none"/>`).join('')}
   <circle cx="-86" cy="4" r="16" fill="#5e3818" stroke="#3a2412" stroke-width="4"/>
-  <line x1="-96" y1="-8" x2="-118" y2="-26" stroke="#3a2412" stroke-width="3"/><line x1="-92" y1="-11" x2="-106" y2="-34" stroke="#3a2412" stroke-width="3"/></g>`}
+  <line x1="-96" y1="-8" x2="-118" y2="-26" stroke="#3a2412" stroke-width="3"/><line x1="-92" y1="-11" x2="-106" y2="-34" stroke="#3a2412" stroke-width="3"/></g></g>`}
 function room(parts){const {weather='none',time,bugOpts={},extra='',doors='',picture=true,shake=false}=parts;
   return `<svg class="scene-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
   <rect width="640" height="400" fill="#3a3129"/><rect y="300" width="640" height="100" fill="#4a3b2e"/>
@@ -375,12 +392,12 @@ const bubble=(x,y,txt,w=200)=>`<g><rect x="${x}" y="${y}" width="${w}" height="4
 
 function sceneBlock(containerId,scenes){const box=document.getElementById(containerId);let i=0;
   box.innerHTML=`<div class="svgslot"></div><div class="scene-cap"><div class="para"></div><h3></h3><p></p>
-  <div class="think"></div><div class="scene-ctrl"><button class="btn ghost">←</button><button class="btn">Next scene →</button><button class="btn ghost ask">❓ Ask the class</button><span class="count"></span></div></div>`;
+  <div class="think"></div><div class="scene-ctrl"><button class="btn ghost">←</button><button class="btn">Next scene →</button><button class="btn ghost ask">Ask the class</button><span class="count"></span></div></div>`;
   const slot=box.querySelector('.svgslot'),para=box.querySelector('.para'),h=box.querySelector('h3'),p=box.querySelector('p'),th=box.querySelector('.think'),c=box.querySelector('.count');
   const [bb,bn,ba]=box.querySelectorAll('button');
   function draw(){const s=scenes[i];slot.innerHTML=s.svg;para.textContent=s.para;h.textContent=s.title;p.innerHTML=s.text;
     th.innerHTML='<b>Ask:</b> '+s.ask;th.classList.remove('show');c.textContent=`Scene ${i+1} of ${scenes.length}`;}
-  bb.onclick=()=>{if(i>0){i--;draw()}};bn.onclick=()=>{if(i<scenes.length-1){i++;draw()}};ba.onclick=()=>th.classList.add('show');draw();}
+  bb.onclick=()=>{if(i>0){i--;draw()}};bn.onclick=()=>{if(i<scenes.length-1){i++;draw()}};ba.onclick=()=>th.classList.toggle('show');draw();onReset(box,()=>{i=0;draw()});}
 
 /* ---------- recap scenes (pp. 137–139) ---------- */
 sceneBlock('recapScenes',[
@@ -412,9 +429,12 @@ function resetOrder(){need=0;document.getElementById('orderMsg').textContent='';
   document.getElementById('orderList').innerHTML=sh.map(o=>`<div class="ev" data-i="${o.i}"><span class="n">?</span><span>${o.e}</span></div>`).join('');
   document.querySelectorAll('.ev').forEach(el=>el.onclick=()=>{if(el.classList.contains('right'))return;
     if(+el.dataset.i===need){el.classList.add('right');el.querySelector('.n').textContent=need+1;need++;
-      if(need===events.length)document.getElementById('orderMsg').textContent='🎉 Perfect order! Give a star.';}
+      if(need===events.length)document.getElementById('orderMsg').textContent='Perfect order! Give a star.';}
     else{el.classList.add('wrong');setTimeout(()=>el.classList.remove('wrong'),700)}});}
 resetOrder();
+let orderHist=[];
+function undoOrder(){const el=document.querySelector('.ev.right[data-i="'+(need-1)+'"]');if(!el)return;el.classList.remove('right');el.querySelector('.n').textContent='?';need--;document.getElementById('orderMsg').textContent='';}
+onReset('orderList',()=>resetOrder());
 
 /* ---------- who said it ---------- */
 const who=[['"It\'s quarter to seven. Don\'t you want to be on your way?"','Mother','Her soft, gentle knock.'],
@@ -433,7 +453,8 @@ const tfs=[['Gregor works as a traveling salesman.',true,'True: he has cloth sam
  ['Gregor has been sick many times in five years.',false,'False: he has never been sick, so calling in sick would look suspicious.'],
  ['Gregor opens the door for his sister.',false,'False: he locks his doors at night, and he keeps it locked.']];
 document.getElementById('tfList').innerHTML=tfs.map((t,i)=>`<div class="tf" id="tf${i}"><span class="s">${i+1}. ${t[0]}</span><button class="t" onclick="tf(${i},true)">TRUE</button><button class="f" onclick="tf(${i},false)">FALSE</button><span class="why">${t[2]}</span></div>`).join('');
-function tf(i,a){const el=document.getElementById('tf'+i);el.classList.remove('ok','no');el.classList.add(a===tfs[i][1]?'ok':'no')}
+const tfPick={};function tf(i,a){const el=document.getElementById('tf'+i);el.classList.remove('ok','no');if(tfPick[i]===a){delete tfPick[i];return}tfPick[i]=a;el.classList.add(a===tfs[i][1]?'ok':'no')}
+onReset('tfList',()=>{for(const k in tfPick)delete tfPick[k]});
 
 /* ---------- vocab ---------- */
 const vocab=[['melancholy','The rain made him feel melancholy. (p.138)','sad, gloomy'],
@@ -455,7 +476,7 @@ sceneBlock('newScenes',[
  {para:'Paragraph 10 · page 140',title:'Legs out of control',svg:room({time:[6,50],bugOpts:{}}),
   text:'Throwing off the blanket is easy. But he is too wide, and instead of arms and hands he has <b>many small legs</b> that move all the time and do not obey him.',
   ask:'Find the words that show he cannot control his legs.'},
- {para:'Paragraph 11 · page 140',title:'Plan 1: lower body first',svg:room({time:[6,55],bugOpts:{x:400,rot:10},shake:true,extra:`<text x="470" y="185" font-size="40" fill="#d0644f" class="knock">💥</text>`}),
+ {para:'Paragraph 11 · page 140',title:'Plan 1: lower body first',svg:room({time:[6,55],bugOpts:{x:400,rot:10},shake:true,extra:`<text x="455" y="185" font-size="28" font-weight="800" fill="#d0644f" class="knock">CRASH!</text>`}),
   text:'He tries to move his lower body out first. It is slow and heavy. He gets <b>frantic</b>, throws himself forward, and <b>hits the bedpost</b> hard. Terrible pain!',
   ask:'What does the pain teach Gregor about his body?'},
  {para:'Paragraph 12 · page 140',title:'Plan 2: head first',svg:room({time:[6,58],bugOpts:{x:230,rot:-12},extra:bubble(60,60,'If I fall, I\'ll hurt my head!',240)}),
@@ -475,28 +496,32 @@ sceneBlock('newScenes',[
 /* ---------- word hunt ---------- */
 const hunt=[['unusually wide',1],['many small limbs',1],['incessantly moving',1],['unable to control',1],['excessively painful agitation',1],['as if left free',1],['throw aside the blanket',1],['the onset of a real chill',0],['have breakfast',0],['traveling salesman',0],['morning mist',0]].sort(()=>Math.random()-.5);
 document.getElementById('hunt').innerHTML=hunt.map(h=>`<span class="chip" data-r="${h[1]}">${h[0]}</span>`).join('');
-document.querySelectorAll('.chip').forEach(c=>c.onclick=()=>c.classList.add(c.dataset.r==='1'?'hit':'miss'));
+document.querySelectorAll('#hunt .chip').forEach(c=>c.onclick=()=>{if(c.classList.contains('hit')||c.classList.contains('miss')){c.classList.remove('hit','miss')}else c.classList.add(c.dataset.r==='1'?'hit':'miss')});
 
 /* ---------- plans ---------- */
-const plans=[['Plan 1','Get the <b>lower body</b> out of bed first.','bad','💥 It is too heavy and slow. He hurls himself forward and smashes into the bedpost. Huge pain.'],
- ['Plan 2','Turn the <b>head</b> toward the edge and let the body follow.','meh','😰 It works at first! But with his head over the edge he is too scared of falling and getting knocked out. He stops.'],
- ['Plan 3','<b>Rock</b> the whole body from side to side until he falls out.','meh','🎢 It feels almost like a game. His hard back might protect him… but the fall will make a loud noise. Will the family hear? To be continued…']];
+const plans=[['Plan 1','Get the <b>lower body</b> out of bed first.','bad','It is too heavy and slow. He hurls himself forward and smashes into the bedpost. Huge pain.'],
+ ['Plan 2','Turn the <b>head</b> toward the edge and let the body follow.','meh','It works at first! But with his head over the edge he is too scared of falling and getting knocked out. He stops.'],
+ ['Plan 3','<b>Rock</b> the whole body from side to side until he falls out.','meh','It feels almost like a game. His hard back might protect him… but the fall will make a loud noise. Will the family hear? To be continued…']];
 document.getElementById('plans').innerHTML=plans.map((p,i)=>`<div class="plan" id="plan${i}"><h4>${p[0]}</h4><p style="font-size:21px;margin:0">${p[1]}</p>
-<div class="vb"><button onclick="pv(${i},0)">👍 Yes <span class="c" id="py${i}">0</span></button><button onclick="pv(${i},1)">👎 No <span class="c" id="pn${i}">0</span></button></div>
-<button class="btn" style="margin-top:10px;width:100%;font-size:18px" onclick="document.getElementById('plan${i}').classList.add('open')">Reveal</button>
+<div class="vb"><button onclick="pv(${i},0,1)">Yes <span class="c" id="py${i}">0</span></button><button class="mini" style="flex:0" onclick="pv(${i},0,-1)">–</button><button onclick="pv(${i},1,1)">No <span class="c" id="pn${i}">0</span></button><button class="mini" style="flex:0" onclick="pv(${i},1,-1)">–</button></div>
+<button class="btn" style="margin-top:10px;width:100%;font-size:18px" onclick="const p=document.getElementById('plan${i}');p.classList.toggle('open');this.textContent=p.classList.contains('open')?'Hide':'Reveal'">Reveal</button>
 <div class="res ${p[2]}">${p[3]}</div></div>`).join('');
 const pvotes=plans.map(()=>[0,0]);
-function pv(i,k){pvotes[i][k]++;document.getElementById((k?'pn':'py')+i).textContent=pvotes[i][k]}
+function pv(i,k,d){pvotes[i][k]=Math.max(0,pvotes[i][k]+d);document.getElementById((k?'pn':'py')+i).textContent=pvotes[i][k]}
+onReset('plans',()=>{pvotes.forEach((v,i)=>{v[0]=v[1]=0;document.getElementById('py'+i).textContent=0;document.getElementById('pn'+i).textContent=0;const p=document.getElementById('plan'+i);p.classList.remove('open');p.querySelector('.btn').textContent='Reveal'})});
 
 /* ---------- worry meter ---------- */
 const worries=[['job','He worries about missing the 5 o\'clock train.'],['body','He can\'t roll onto his right side.'],['job','He complains about his demanding job.'],
  ['job','He worries the boss will get angry.'],['job','He has to pay off his parents\' debt.'],['body','He sees his legs wriggling.'],['job','He thinks about the insurance doctor calling him lazy.'],
  ['body','He has a strange itch with white spots.'],['job','He decides to get out before someone from the office comes.']];
-let wi=0;
+let wi=0;const worryLis=[];
+function worryCount(){const j=worries.slice(0,wi).filter(w=>w[0]==='job').length;document.getElementById('worryCount').textContent=wi?`Body: ${wi-j}   ·   Job and family: ${j}`+(wi===worries.length?'   → Which side wins?':''):'';}
+function undoWorry(){if(!wi)return;wi--;worryLis.pop().remove();worryCount();}
 function addWorry(){if(wi>=worries.length)return;const [s,t]=worries[wi++];
-  const ul=document.querySelector(s==='job'?'#sideJob ul':'#sideBody ul');const li=document.createElement('li');li.textContent=t;li.className='show';ul.appendChild(li);
+  const ul=document.querySelector(s==='job'?'#sideJob ul':'#sideBody ul');const li=document.createElement('li');li.textContent=t;li.className='show';ul.appendChild(li);worryLis.push(li);worryCount();return;
   const j=worries.slice(0,wi).filter(w=>w[0]==='job').length;document.getElementById('worryCount').textContent=`Body: ${wi-j}   ·   Job and family: ${j}`+(wi===worries.length?'   → Which side wins?':'');}
 
+onReset('sideBody',()=>{while(wi)undoWorry()});
 /* ---------- prediction vote ---------- */
 function makeVote(id,q,opts){const el=document.getElementById(id);const counts=store.get('vote_'+id,opts.map(()=>0));
   el.innerHTML=`<div class="vote-q">${q}</div><div class="opts">${opts.map((o,i)=>`<div class="opt"><span class="letter">${'ABCD'[i]}</span><div><div class="txt">${o}</div><div class="bar"></div></div><span class="num">0</span><span class="pm"><button>–</button><button>+</button></span></div>`).join('')}</div>
@@ -504,10 +529,10 @@ function makeVote(id,q,opts){const el=document.getElementById(id);const counts=s
   const rows=[...el.querySelectorAll('.opt')];
   const draw=()=>{const max=Math.max(1,...counts);rows.forEach((r,i)=>{r.querySelector('.num').textContent=counts[i];r.querySelector('.bar').style.width=(counts[i]/max*100)+'%'});store.set('vote_'+id,counts)};
   rows.forEach((r,i)=>{const [m,p]=r.querySelectorAll('.pm button');m.onclick=()=>{counts[i]=Math.max(0,counts[i]-1);draw()};p.onclick=()=>{counts[i]++;draw()}});
-  el.querySelector('[data-r]').onclick=()=>{counts.fill(0);draw()};draw();}
+  el.querySelector('[data-r]').onclick=()=>{counts.fill(0);draw()};onReset(el,()=>{counts.fill(0);draw()});draw();}
 makeVote('predict','What will happen next?',['Someone from the office arrives at the door.','Gregor falls out of bed with a loud crash.','His family breaks the door open.','Gregor gets up and goes to work as normal.']);
 
-drawTeams();go(0);
+addResetButtons();drawTeams();go(0);
 </script>
 </body>
 </html>
