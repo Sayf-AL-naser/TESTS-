@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Language Missions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a launch countdown: bright, quick, a little playful, never childish.
+   IDEA: a mission-control screen; every part of the lesson is a mission to a new planet.
+   PICTURE: full-screen canvas star field with drifting nebula, a ringed planet per mission, warp jumps between parts.
+   COLOUR and TYPE: deep space black-blue, one accent per mission (violet, cyan, amber, pink), lime for correct; Space Grotesk + Inter.
+   LAYOUT: words on the left over a soft scrim, space everywhere; slim control strip at the bottom. */
+:root{color-scheme:dark;--ink:#eef1ff;--dim:#aab3d6;--acc:#a78bfa;--ok:#a3e635;--bad:#fb7185;--panel:rgba(12,14,34,.74);--line:rgba(238,241,255,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#05060f;color:var(--ink);overflow:hidden;font:18px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(4,5,14,.82) 0%,rgba(4,5,14,.5) 45%,rgba(4,5,14,0) 75%)}
+.disp,h1,h2,h3{font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+main{position:fixed;inset:56px 0 56px 0;display:flex;align-items:center;padding:4vh 6vw;pointer-events:none}
+.scene{width:min(1240px,100%);max-height:100%;overflow:auto;pointer-events:auto;scrollbar-width:none}
+.scene::-webkit-scrollbar{display:none}
+.kick{font:700 clamp(13px,1.15vw,18px) "Space Grotesk",sans-serif;color:var(--acc);margin-bottom:1.2vh;transition:color .6s}
+.kick::before{content:"● ";animation:blink 1.4s infinite}@keyframes blink{50%{opacity:.2}}
+h1{font-size:clamp(48px,8vw,136px);line-height:.95;margin:0 0 2vh;font-weight:700;letter-spacing:-.02em}
+h2{font-size:clamp(34px,4.4vw,72px);line-height:1.02;margin:0 0 2.4vh;font-weight:700;letter-spacing:-.01em;max-width:18ch;text-wrap:balance}
+h1 em,h2 em{font-style:normal;color:var(--acc);transition:color .6s}
+.say{font-size:clamp(21px,2.3vw,38px);line-height:1.3;margin:0 0 2vh;max-width:32ch}
+.ask{font-size:clamp(22px,2.6vw,42px);line-height:1.2;margin:1vh 0 2vh;padding-left:.6em;border-left:5px solid var(--acc);max-width:32ch;font-family:"Space Grotesk",sans-serif}
+.ans{font-size:clamp(19px,2vw,32px);line-height:1.3;margin:0 0 2vh;padding:.5em .8em;border-radius:12px;background:rgba(163,230,53,.12);border:1px solid rgba(163,230,53,.5);max-width:36ch}
+.ans b{color:var(--ok)}
+.hint{color:var(--dim);font-size:clamp(14px,1.2vw,18px);margin-top:3vh}
+.b{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s;visibility:hidden}
+.b.on{opacity:1;transform:none;visibility:visible}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;min-width:44px;color:var(--ink);background:rgba(238,241,255,.12)}
+button:hover{background:rgba(238,241,255,.22)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(3px)}
+.list{list-style:none;padding:0;margin:0 0 1vh;font-size:clamp(19px,2vw,32px);line-height:1.35}
+.list li{padding:.35em 0;border-bottom:1px solid var(--line)}.list b{color:var(--acc);font-weight:700;margin-right:.4em}
+.grid2,.grid3{display:grid;gap:1vh 1.2vw}.grid2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1000px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1100px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw;max-width:1200px;font-size:clamp(17px,1.6vw,26px)}
+.side{padding:1.6vh 1.4vw}.side h3{margin:0 0 .6vh;font-size:clamp(22px,2.1vw,34px);color:var(--acc)}.side i{display:block;margin-top:.4em}
+u{text-decoration-color:var(--acc);text-decoration-thickness:3px;text-underline-offset:4px}
+.flip{margin:0 0 .4vh}.flip .fb{width:100%;font-size:clamp(17px,1.6vw,26px);padding:.4em .9em;text-align:left;min-height:48px;background:var(--panel);border:1px solid var(--line)}
+.flip.sm .fb{width:auto;min-height:40px;font-size:clamp(15px,1.3vw,20px);padding:.2em .9em}.flip.sm .back{font-size:clamp(16px,1.5vw,24px)}
+.flip .back{display:none;margin:.3em 0 0 .6em;font-size:clamp(18px,1.8vw,28px);color:var(--ok);font-weight:600}.flip.open .back{display:block}.flip.open .fb{border-color:var(--ok)}
+.ladder{margin:0 0 1.6vh;display:grid;gap:.6vh}.ladder .chips,.ladder .rung{display:flex;gap:.6vw;flex-wrap:wrap}
+.ladder .chips button{font:700 clamp(18px,1.7vw,28px) "Space Grotesk",Inter,system-ui,sans-serif;padding:.2em .9em;border:1px solid var(--line)}.ladder .chips button.done{opacity:.25;pointer-events:none}
+.ladder .rung span{font:700 clamp(18px,1.7vw,28px) "Space Grotesk",Inter,system-ui,sans-serif;padding:.15em .7em;border-radius:10px;background:rgba(163,230,53,.14);border:1px solid var(--ok)}
+.ladder .rung span:nth-child(2){font-size:clamp(21px,2vw,33px)}.ladder .rung span:nth-child(3){font-size:clamp(24px,2.4vw,40px);color:var(--ok)}.ladder.complete .chips{display:none}
+.shake{animation:sk .35s}@keyframes sk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2.4vw;max-width:1200px}.cols .tally .t{font-size:clamp(14px,1.25vw,20px)}
+.pair{font-size:clamp(19px,1.9vw,30px);margin:0 0 .6vh}.pair p{margin:.2em 0}.pair .hi{color:var(--ok)}.pair .lo{color:#fbbf24}
+.tally{display:flex;flex-wrap:wrap;gap:1vw;margin:1vh 0 2vh}
+.t{display:flex;align-items:center;gap:.6em;padding:.4em .5em .4em .9em;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:clamp(16px,1.5vw,24px)}
+.t b{font:700 1.4em "Space Grotesk",Inter,system-ui,sans-serif;min-width:1.4em;text-align:center}.t button{border-radius:999px;font-size:1.1em}
+.mach{display:grid;gap:1vh;padding:1.6vh 1.4vw;max-width:900px;margin-bottom:2vh}
+.mrow{display:flex;flex-wrap:wrap;align-items:baseline;gap:.5em;font:700 clamp(26px,3.2vw,54px) "Space Grotesk",Inter,system-ui,sans-serif}.mrow .plus{color:var(--acc)}.mrow .arrow{color:var(--dim)}
+.mrow .res{color:var(--ok);transition:opacity .5s,transform .5s}.mach.wait .res,.mach.wait .mmean{opacity:0;transform:translateY(8px)}.mmean{margin:0;color:var(--dim);font-size:clamp(17px,1.5vw,24px);transition:opacity .5s}.mach button{justify-self:start}
+.mcq,.srt{margin:0 0 1.6vh}.mcq .q,.srt p{font-size:clamp(20px,2vw,32px);margin:0 0 .5vh}.opts{display:flex;flex-wrap:wrap;gap:.6vw}
+.opts button{font-size:clamp(16px,1.5vw,24px);padding:.3em 1em;border:1px solid var(--line)}.opts button.right{background:#3f6212;border-color:var(--ok)}.opts button.wrong{background:rgba(251,113,133,.45)}
+.sent{display:flex;flex-wrap:wrap;align-items:center;gap:.4vw 1vw;margin:0 0 1.2vh}.sent p{margin:0;font-size:clamp(21px,2.2vw,36px)}.sent button{font-size:14px;padding:0 12px}
+.sent.lit .inf{background:var(--acc);color:#05060f;border-radius:6px;padding:0 .2em}
+.grow{display:flex;flex-direction:column;gap:1vh;margin-bottom:2vh}.grow span{font:700 clamp(22px,2.4vw,40px) "Space Grotesk",Inter,system-ui,sans-serif;padding:.2em .6em;border-left:5px solid var(--acc);background:var(--panel);width:fit-content}
+.para.bad.lit mark{background:rgba(251,113,133,.85);color:#05060f}.para.bad mark::before{content:attr(data-n);display:none}.para.bad.lit mark::before{display:inline-block;font:700 .7em Inter,sans-serif;background:#05060f;color:#fb7185;border-radius:50%;width:1.4em;height:1.4em;line-height:1.4em;text-align:center;margin-right:.3em;vertical-align:middle}
+.fixes{display:none!important}.fixes.show{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:2vw;margin-top:1vh}.fixes li{font-size:clamp(14px,1.25vw,20px);padding:.25em 0}
+.sides .sv2{display:flex;flex-wrap:wrap;gap:.8vw;margin:1.4vh 0}
+.para{font-size:clamp(18px,1.8vw,28px);line-height:1.5;padding:1.4vh 1.4vw;max-width:1000px;margin-bottom:1.6vh}.para.lit mark{background:var(--acc);color:#05060f;border-radius:5px;padding:0 .15em}.para mark{background:none;color:inherit}
+.picker{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin:1vh 0 2vh;font-size:clamp(16px,1.4vw,22px)}
+.picker input{width:4.5em;font:inherit;font-size:20px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.picker .pk{font:700 clamp(40px,4.5vw,72px) "Space Grotesk",Inter,system-ui,sans-serif;color:var(--acc);min-width:2ch;text-align:center}
+.wheel{display:flex;flex-wrap:wrap;align-items:center;gap:3vw}.wheel canvas{width:min(46vh,380px);height:min(46vh,380px)}
+.wres.hide{filter:blur(14px)}
+.wres{transition:filter .3s;font:700 clamp(30px,3.4vw,58px) "Space Grotesk",Inter,system-ui,sans-serif;color:var(--ok);margin:1.4vh 0 0}.wheel button{font-size:clamp(18px,1.6vw,26px);padding:0 22px;min-height:54px;background:var(--acc);color:#05060f;font-weight:700}
+.stars5 .sv{display:flex;flex-wrap:wrap;gap:.6vw;margin:1vh 0}.stars5 .t{color:#fbbf24}.stars5 .t b{color:var(--ink)}.avg{font-size:clamp(20px,2vw,32px)}.avg b{color:#fbbf24;font-family:"Space Grotesk",Inter,system-ui,sans-serif}
+.timer{display:flex;align-items:center;gap:.8em;margin:1vh 0 2vh;font-size:clamp(18px,1.6vw,26px);flex-wrap:wrap}.timer b{font:700 2.2em "Space Grotesk",Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;min-width:3.2ch}.timer.done b{color:var(--bad)}.timer button{padding:0 14px}
+.rev{max-width:1050px;padding:1.6vh 1.6vw}.rev p{font-size:clamp(18px,1.75vw,28px);line-height:1.45;margin:0 0 1.4vh}.rev span{transition:background .3s,color .3s;border-radius:5px}
+.keys{display:flex;flex-wrap:wrap;gap:.6vw}.keys button{font-size:clamp(14px,1.2vw,19px);padding:0 14px;border:2px solid transparent}
+.keys .r1{border-color:#fbbf24}.keys .r2{border-color:#22d3ee}.keys .r3{border-color:#a3e635}.keys .r4{border-color:#fb7185}.keys .r5{border-color:#c4b5fd}
+.rev.show-r1 span.r1{background:#fbbf24;color:#111}.rev.show-r2 span.r2{background:#22d3ee;color:#111}.rev.show-r3 span.r3{background:#a3e635;color:#111}.rev.show-r4 span.r4{background:#fb7185;color:#111}.rev.show-r5 span.r5{background:#c4b5fd;color:#111}
+.badge{display:inline-flex;align-items:center;gap:.5em;font:700 clamp(14px,1.2vw,18px) "Space Grotesk",Inter,system-ui,sans-serif;padding:.35em .9em;border-radius:999px;border:1px solid var(--acc);color:var(--acc);margin-bottom:2vh}
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 max(2vw,10px);background:linear-gradient(transparent,rgba(3,4,12,.9));transition:opacity .4s}
+.bar .where{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{font-size:14px;padding:0 12px;white-space:nowrap}.bar button[data-part]{border:1px solid var(--line)}.bar button[data-part].cur{background:var(--acc);color:#05060f;font-weight:700}
+.bar button[aria-pressed=true]{background:var(--acc);color:#05060f}
+.prog{position:fixed;left:0;bottom:0;height:3px;background:var(--acc);transition:width .5s,background .6s}
+.note{position:fixed;right:max(2vw,10px);top:2vh;width:min(360px,80vw);padding:12px 14px;border-radius:12px;background:rgba(3,4,12,.9);border:1px solid var(--acc);font-size:15px;display:none}
+body.notes .note{display:block}body.idle{cursor:none}body.idle .bar{opacity:0}
+
+.score{position:fixed;top:12px;right:max(2vw,10px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:5;max-width:70vw}
+.crew{display:flex;align-items:center;gap:.5em;padding:.3em .4em .3em .8em;border-radius:999px;background:rgba(5,6,15,.78);border:1px solid var(--line);font:700 clamp(14px,1.2vw,18px) "Space Grotesk",Inter,system-ui,sans-serif;transition:transform .25s}
+.crew i{width:.7em;height:.7em;border-radius:50%;display:inline-block}.crew b{font-size:1.35em;min-width:2.2ch;text-align:right;color:#fde047}
+.crew button{min-height:30px;min-width:30px;padding:0;border-radius:999px;font-size:15px}.crew.bump{transform:scale(1.18)}.crew.lead{border-color:#fde047;box-shadow:0 0 18px rgba(253,224,71,.35)}
+.award{display:flex;flex-wrap:wrap;align-items:center;gap:.6vw;margin:.4vh 0 1.8vh;font:700 clamp(14px,1.2vw,18px) "Space Grotesk",Inter,system-ui,sans-serif;color:var(--dim)}
+.award button{font:700 clamp(15px,1.3vw,20px) "Space Grotesk",Inter,system-ui,sans-serif;padding:0 14px;border:1px solid var(--line)}.award button i{width:.65em;height:.65em;border-radius:50%;display:inline-block;margin-right:.4em}
+.fly{position:fixed;z-index:9;font-size:34px;color:#fde047;pointer-events:none;transition:left .8s cubic-bezier(.5,0,.3,1),top .8s cubic-bezier(.5,0,.3,1),transform .8s,opacity .8s;text-shadow:0 0 14px rgba(253,224,71,.8)}
+.setup{display:grid;gap:1.2vh;max-width:900px}.setup .row{display:flex;flex-wrap:wrap;gap:.8vw;align-items:center}
+.setup .row button{font:700 clamp(16px,1.4vw,22px) "Space Grotesk",Inter,system-ui,sans-serif;padding:0 18px}.setup .row button.on{background:var(--acc);color:#05060f}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh 1vw}.names label{display:flex;align-items:center;gap:.6em;font:700 clamp(16px,1.4vw,22px) "Space Grotesk",Inter,system-ui,sans-serif}
+.names input{flex:1;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:46px}
+.podium{display:flex;align-items:flex-end;gap:2vw;height:42vh;margin:2vh 0}.pod{flex:1;height:100%;max-width:200px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.6vh}
+.pod .bar2{width:100%;border-radius:12px 12px 0 0;transition:height 1.4s cubic-bezier(.2,.9,.3,1);height:0;display:flex;align-items:flex-start;justify-content:center;padding-top:.6vh;font:700 clamp(22px,2.4vw,40px) "Space Grotesk",Inter,system-ui,sans-serif;color:#05060f}
+.pod .nm{font:700 clamp(18px,1.7vw,28px) "Space Grotesk",Inter,system-ui,sans-serif}.pod .cr{font-size:clamp(26px,3vw,48px)}
+.bigscore{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:rgba(3,4,12,.88)}.bigscore.on{display:grid}
+.bigscore .in{display:grid;gap:2vh;width:min(900px,90vw)}.bigscore .r{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.4vw;font:700 clamp(24px,3vw,52px) "Space Grotesk",Inter,system-ui,sans-serif}
+.bigscore .track{height:clamp(16px,2.2vh,28px);border-radius:999px;background:rgba(238,241,255,.1);overflow:hidden}.bigscore .track span{display:block;height:100%;border-radius:999px;transition:width .8s}
+@media(max-width:760px){.score{top:auto;bottom:62px;right:8px}.crew{font-size:12px}}
+@media(max-width:760px){.cols{grid-template-columns:1fr}.scrim{background:linear-gradient(0deg,rgba(4,5,14,.88) 10%,rgba(4,5,14,.5) 60%,rgba(4,5,14,.25))}main{align-items:flex-end;padding:3vh 5vw}
+.grid2,.grid3,.three{grid-template-columns:1fr 1fr}.bar .lbl{display:none}.bar button[data-part] .lbl2{display:none}}
+@media (prefers-reduced-motion:reduce){.b{transition:none}.kick::before{animation:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="scrim"></div>
+<main><div class="scene" id="scene"></div></main>
+<div class="note" id="note"></div><div class="score" id="score"></div><div class="bigscore" id="big"><div class="in" id="bigIn"></div></div>
+<div class="bar"><button id="back" aria-label="Back">◀</button><button id="fwd" aria-label="Next">▶</button><div class="where" id="where"></div>
+<button data-part="1">1<span class="lbl2"> Words</span></button><button data-part="2">2<span class="lbl2"> Grammar</span></button><button data-part="3">3<span class="lbl2"> Speaking</span></button>
+<button id="scBtn">Scores<span class="lbl"> (B)</span></button><button id="nBtn" aria-pressed="false">Notes<span class="lbl"> (N)</span></button><button id="sBtn" aria-pressed="false">Sound<span class="lbl"> (S)</span></button><button id="fBtn">Full screen<span class="lbl"> (F)</span></button></div>
+<div class="prog" id="prog"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ACC={0:"#a3e635",1:"#a78bfa",2:"#22d3ee",3:"#fbbf24",4:"#f472b6",5:"#fde047"};
+/* ---------- building blocks ---------- */
+const T=(sec,label)=>`<div class="timer b" data-sec="${sec}"><span>${label}</span><b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</b><button data-tm="go">Start</button><button data-tm="re">Reset</button></div>`;
+const tally=(id,labels)=>`<div class="tally b" data-t="${id}">${labels.map(l=>`<div class="t">${l} <b>0</b><button data-d="-1">−</button><button data-d="1">+</button></div>`).join("")}</div>`;
+const mcq=(q,opts,ans)=>`<div class="mcq b"><p class="q">${q}</p><div class="opts">${opts.map((o,i)=>`<button data-mc="${i}" data-ans="${ans}">${o}</button>`).join("")}</div></div>`;
+const flipS=(front,back)=>`<div class="flip sm b"><button class="fb">${front}</button><div class="back">${back}</div></div>`;
+const flip=(front,back)=>`<div class="flip b"><button class="fb">${front}</button><div class="back">${back}</div></div>`;
+const ladder=(words,order)=>`<div class="ladder b" data-order="${order.join(",")}"><div class="chips">${words.map(w=>`<button data-lw="${w}">${w}</button>`).join("")}</div><div class="rung"></div></div>`;
+const sent=html=>`<div class="sent b"><p>${html}</p><button data-hl>Show</button></div>`;
+const sort3=(txt,ans)=>`<div class="srt b"><p>${txt}</p><div class="opts">${["Noun","Adjective","Adverb"].map((o,i)=>`<button data-mc="${i}" data-ans="${ans}">${o}</button>`).join("")}</div></div>`;
+const PICK=`<div class="picker b"><span>Students in class</span><input type="number" min="2" max="60" value="25" aria-label="Number of students"><button data-pick>Pick a student</button><b class="pk">–</b></div>`;
+const STARS=`<div class="stars5 b"><div class="sv">${[1,2,3,4,5].map(n=>`<div class="t">${"★".repeat(n)} <b>0</b><button data-st="${n}" data-d="-1">−</button><button data-st="${n}" data-d="1">+</button></div>`).join("")}</div><p class="avg">Class average: <b>–</b></p></div>`;
+const AW=`<div class="award b"></div>`;
+const MACH=[["prepare","preparation","the act of getting ready"],["imagine","imagination","the ability to picture things in your mind"],["inform","information","facts you are given"],["protect","protection","the state of being kept safe"],["celebrate","celebration","a happy event for something special"],["educate","education","the process of learning"],["describe","description","words that say what something is like (spelling changes!)"],["explore","exploration","the act of travelling to discover new places"]];
+const TOPICS=["a film everyone in class knows","school lunch","a popular phone game","homework at weekends","a famous fast-food meal","the summer holiday","social media for teenagers","a famous football club","online lessons","the last school trip"];
+const WHEEL=["The ball","The goalkeeper","The referee","A fan","The coach","The grass"];
+
+/* ---------- missions ---------- */
+const S=[
+{part:0,k:"Mission control",setup:1,h:`<h1 class="b on">Build your <em>crews</em></h1><div class="setup b on"><p class="say" style="margin:0">How many teams?</p><div class="row" id="nTeams">${[2,3,4].map(n=>`<button data-nt="${n}">${n} teams</button>`).join("")}</div><div class="names" id="names"></div><div class="row"><button data-reset>Reset all stars</button></div></div><p class="say b">Win <b style="color:#fde047">★ stars</b> in every mission. The crew with the most stars at the end wins.</p>`,n:"Split the class into teams. You can type team names. Scores are saved on this computer until you press Reset."},
+/* MISSION 1: WORDS */
+{part:1,k:"Mission 1 · Words",h:`<div class="badge b on">MISSION 1 / 3</div><h1 class="b on">Power <em>words</em></h1><p class="say b on">Strong words, exact meanings, and a suffix that builds new words.</p><p class="hint b on">Click, Space or → to continue · keys 1–3 jump to each mission · B shows the scoreboard</p>`,n:"Mission 1 (≈45 min): vocabulary + the suffix -tion."},
+{k:"Mission 1 · Six words",h:`<h2 class="b on">Six words to <em>launch</em> with</h2><div class="grid2">
+${flip("desperate","in extreme danger or need, with almost no hope · <i>The lost hikers were desperate for water.</i>")}${flip("entranced","so amazed you cannot look away · <i>The kids were entranced by the fireworks.</i>")}${flip("hallucination","seeing something that is not really there · <i>In the desert heat, the lake was only a hallucination.</i>")}${flip("premonition","a feeling that something bad will happen · <i>She had a premonition and stayed home.</i>")}${flip("profound","very deep and strong · <i>The trip had a profound effect on him.</i>")}${flip("meditative","quiet and thoughtful · <i>The slow music put me in a meditative mood.</i>")}</div>${AW}`,n:"Say each word; pairs guess the meaning before you tap it open."},
+{k:"Mission 1 · Do you remember?",h:`<h2 class="b on">Which word is it?</h2><div class="grid2">
+${flip("Seeing something that is not really there","hallucination")}${flip("A feeling that something bad will happen","premonition")}${flip("So amazed you cannot look away","entranced")}${flip("In extreme danger, with almost no hope","desperate")}${flip("Very deep and strong","profound")}${flip("Quiet and thoughtful","meditative")}</div>${AW}`,n:"Teams shout the word, then tap to check. 5 min."},
+{k:"Mission 1 · Word strength",h:`<h2 class="b on">Weak, stronger, <em>strongest</em>.</h2><p class="say b">Tap the words in order, from the <b>weakest</b> to the <b>strongest</b>.</p>
+${ladder(["amazed","entranced","interested"],["interested","amazed","entranced"])}${ladder(["desperate","worried","scared"],["worried","scared","desperate"])}${ladder(["profound","big","deep"],["big","deep","profound"])}${AW}
+<p class="ask b">Why do good writers choose the strongest word?</p>`,n:"Ask the class before each tap. Wrong taps shake. Answer: strong words show exact feelings."},
+{k:"Mission 1 · Which is stronger?",h:`<h2 class="b on">Swap the word. Does it change?</h2>
+<div class="cols"><div><div class="pair b"><p>A: She stood <b class="hi">entranced</b> by the view.</p><p>B: She stood <b class="lo">surprised</b> by the view.</p></div>${tally("sw1",["A is stronger","B is stronger"])}${flipS("Show the answer","<b>A</b>: <i>entranced</i> means so amazed she cannot look away. <i>Surprised</i> only means something was unexpected.")}
+</div><div><div class="pair b"><p>A: I had a <b class="hi">premonition</b> about the exam.</p><p>B: I had a <b class="lo">bad feeling</b> about the exam.</p></div>${tally("sw2",["A is stronger","B is stronger"])}${flipS("Show the answer","<b>A</b>: a <i>premonition</i> is a feeling that something bad will happen. <i>Bad feeling</i> is vague: it could mean anything.")}
+</div></div>${AW}`,n:"Vote first with hands and count with +. When everyone has voted, tap Show the answer. Award stars to teams who voted A."},
+{k:"Mission 1 · Word study",h:`<h2 class="b on">The suffix <em>-tion</em></h2><p class="say b">-tion turns an action into a <b>thing</b>. It means "the act or state of…"</p>
+<div class="mach panel b"><div class="mrow"><span class="root">prepare</span><span class="plus">+ tion</span><span class="arrow">→</span><span class="res">preparation</span></div><p class="mmean">the act of getting ready</p><button data-mach>Next word ▸</button></div>${AW}
+<p class="say b">Watch out: the spelling often changes! <b>describe → description</b></p>`,n:"Click Next word; students shout the -tion word before it appears (1.5 s)."},
+{k:"Mission 1 · Word hunt",h:`<h2 class="b on">Hunt for <em>-tion</em>.</h2><p class="ask b">Find 6 words ending in -tion in this text.</p>
+<div class="para panel b"><p style="margin:0">The <mark>preparation</mark> for the school trip took weeks. We needed <mark>information</mark> about the museum and <mark>permission</mark> from our parents. On the day, the <mark>excitement</mark> was huge. Our teacher's only <mark>instruction</mark> was to stay together. The best part was the space <mark>exhibition</mark>; it really caught our <mark>imagination</mark>.</p></div>
+${T(180,"Hunt time")}<button class="b" data-lit>Show the answers</button>${AW}`,n:"Trap: 'excitement' ends in -ment, not -tion. There are 6 real -tion words."},
+{k:"Mission 1 · Your turn",h:`<h2 class="b on">Make the <em>-tion</em> word.</h2><div class="grid3">
+${flip("invite","invitation")}${flip("explain","explanation")}${flip("relax","relaxation")}${flip("create","creation")}${flip("pollute","pollution")}${flip("organise","organisation")}</div>${PICK}${AW}`,n:"Use the picker to choose who answers. Tap the card after they answer."},
+{k:"Mission 1 · Check",h:`<h2 class="b on">Mission check</h2>
+${mcq("She felt a ___ that something bad would happen.",["profound","premonition","meditative"],1)}
+${mcq("What does -tion mean?",["the opposite of","the act or state of","a person who"],1)}
+${mcq("Which word is the strongest?",["worried","scared","desperate"],2)}
+${mcq("Which word is NOT a -tion word?",["information","excitement","education"],1)}${AW}`,n:"Class votes with fingers (1, 2, 3), then tap the answer."},
+
+/* MISSION 2: GRAMMAR */
+{part:2,k:"Mission 2 · Grammar",h:`<div class="badge b on">MISSION 2 / 3</div><h1 class="b on"><em>to</em> + verb</h1><p class="say b on">Infinitives and infinitive phrases</p><p class="ask b">Finish the sentence: "This weekend, I want …"</p>${AW}`,n:"Mission 2 (≈45 min). Collect 3–4 answers: most will use an infinitive already."},
+{k:"Mission 2 · What is it?",h:`<h2 class="b on">An infinitive = <em>to</em> + the base verb</h2><p class="say b">to run · to win · to forget · to travel</p>
+<p class="ask b">Careful! Is it "to + verb" or "to + a place / person"?</p><div class="grid3">
+${flip("to school","place, <b>not</b> an infinitive")}${flip("to play","<b>infinitive</b>")}${flip("to Tripoli","place, <b>not</b> an infinitive")}${flip("to read","<b>infinitive</b>")}${flip("to my friend","person, <b>not</b> an infinitive")}${flip("to sleep","<b>infinitive</b>")}</div>${AW}`,n:"Common mistake: every 'to' is not an infinitive. Only to + verb counts."},
+{k:"Mission 2 · Spot it",h:`<h2 class="b on">Find the infinitive.</h2>
+${sent(`She wanted <span class="inf">to see</span> the stars.`)}${sent(`My brother loves <span class="inf">to draw</span>.`)}${sent(`I was too tired <span class="inf">to move</span>.`)}${sent(`The teacher told us <span class="inf">to come back</span> quickly.`)}${sent(`He needed two years <span class="inf">to learn</span> Japanese.`)}${AW}`,n:"Students say it first, then tap Show."},
+{k:"Mission 2 · Three jobs",h:`<h2 class="b on">An infinitive can do <em>three</em> jobs.</h2><div class="three">
+<div class="side panel b"><h3>Noun</h3>Ask <b>what?</b><i><u>To travel</u> is my dream.</i><i>I want <u>to win</u>.</i></div>
+<div class="side panel b"><h3>Adjective</h3>Ask <b>which / what kind of?</b><i>I have no time <u>to play</u>.</i><i>She was the first person <u>to help</u>.</i></div>
+<div class="side panel b"><h3>Adverb</h3>Ask <b>why?</b><i>He went to the shop <u>to buy</u> bread.</i><i>We study <u>to pass</u> the exam.</i></div></div>`,n:"The trick: what? → noun · which time / what kind? → adjective · why? → adverb."},
+{k:"Mission 2 · Sort it",h:`<h2 class="b on">Noun, adjective or adverb?</h2>
+${sort3(`She saved money <u>to buy</u> a phone.`,2)}${sort3(`<u>To swim</u> in the sea is fun.`,0)}${sort3(`Do you have a pen <u>to lend</u> me?`,1)}${sort3(`They woke up early <u>to catch</u> the bus.`,2)}${sort3(`He decided <u>to stay</u> home.`,0)}${AW}`,n:"Teams vote with fingers: 1 noun, 2 adjective, 3 adverb. Then tap."},
+{k:"Mission 2 · Phrases",h:`<h2 class="b on">An infinitive phrase <em>grows</em>.</h2><div class="grow">
+<span class="b">to look</span><span class="b">to look at the stars</span><span class="b">to look at the stars from the roof</span></div>
+<p class="say b">An <b>infinitive phrase</b> = the infinitive + its words. It works as one unit.</p>
+${mcq("I'm too afraid ___ alone at night.",["go","going","to go"],2)}${mcq("She decided ___ me a message.",["to send","sending","sent"],0)}${AW}`,n:"Each click grows the phrase. Then two quick questions."},
+{k:"Mission 2 · Speed round",h:`<h2 class="b on">Your sentence, <em>your</em> life.</h2><p class="ask b">Say one sentence about your weekend with an infinitive.</p>${PICK}${T(180,"Speed round")}${AW}
+<p class="say b">Exit: write 3 sentences, one for each job (noun, adjective, adverb).</p>`,n:"Pick a student; 10 seconds to answer; class names the job of the infinitive."},
+
+/* MISSION 3: SPEAKING */
+{part:3,k:"Mission 3 · Speaking",h:`<div class="badge b on">MISSION 3 / 3</div><h1 class="b on">Who <em>am I?</em></h1><p class="say b">You will tell a story as a <b>secret character</b>. The other crews must guess who you are.</p>
+<ul class="list"><li class="b"><b>★</b>Correct guess: a star for the guessing crew</li><li class="b"><b>★★</b>Nobody guesses: two stars for the speakers</li><li class="b"><b>+★</b>Bonus: use a new word or an infinitive</li></ul>`,n:"Mission 3. Explain the rules clearly; write them on the board."},
+{k:"Mission 3 · Example",h:`<h2 class="b on">Listen. Who is speaking?</h2>
+<p class="say b">"Ninety minutes of kicks. Nobody asked me how I felt."</p><p class="say b">"In the last minute, a boy ran at me. I flew past the goalkeeper's hands…"</p><p class="say b">"Half the crowd screamed. I just rolled into the net and rested."</p>
+<p class="ask b">Crews: who is it? Write your guess!</p>${flipS("Reveal the speaker","It was <b>the ball</b>!")}${AW}`,n:"Crews write a guess on paper, then reveal. Star to every crew that got it."},
+{k:"Mission 3 · Secret spin",h:`<h2 class="b on">Get your <em>secret</em> character.</h2><p class="say b">The speaking pair looks at the screen. Everyone else: <b>eyes closed!</b></p><div class="wheel b"><canvas width="380" height="380" aria-label="Character wheel"></canvas><div><button data-spin>Spin ▸</button><p class="wres secret">–</p><button data-peek>Hide / show result</button></div></div>`,n:"Spin once per pair. Press Hide/Show so only the pair sees. Everyone retells the last minute of a big football match."},
+{k:"Mission 3 · Plan",h:`<h2 class="b on">Plan your secret story.</h2><ul class="list">
+<li class="b"><b>Never</b>say who you are!</li><li class="b"><b>Clue 1</b>Where were you during the match?</li><li class="b"><b>Clue 2</b>What did you see, hear or feel?</li><li class="b"><b>Clue 3</b>What happened to you at the end?</li></ul>
+<p class="say b">Useful: <i>I remember… · At first… · Suddenly… · I will never forget…</i></p>${T(420,"Planning")}`,n:"Pairs plan for 7 min, notes only. Good clues are hard but fair."},
+{k:"Mission 3 · Guess who",h:`<h2 class="b on">Speak. Then they <em>guess</em>.</h2>${PICK}${T(90,"Speaking time")}
+<p class="ask b">Crews: write your guess. Then the speakers reveal.</p>${AW}`,n:"After each speaker: crews write a guess, speakers reveal, award stars (tap twice for ★★). Reset the timer for the next pair."},
+{k:"Mission 3 · Reflect",h:`<h2 class="b on">Which clues gave the speaker away?</h2><p class="say b">A good narrator shows <b>feelings and details</b> that only that character could know.</p>`,n:"Link: the point of view changes what we notice in a story."},
+
+{part:5,k:"Mission complete",final:1,h:`<h1 class="b on">Mission <em>complete</em></h1><div class="podium b on" id="podium"></div><p class="say b on" id="winner"></p>`,n:"Celebrate the winners! Press Reset on the first screen before the next class."}];
+let p=0;S.forEach(s=>{if(s.part!==undefined)p=s.part;s.pt=p});
+
+/* ---------- presenter ---------- */
+let si=0,base=0;const sceneEl=$("scene"),tallies={};
+const builds=()=>[...sceneEl.querySelectorAll(".b")];
+const step=()=>builds().filter(b=>b.classList.contains("on")).length-base;
+function show(){const s=S[si];sceneEl.innerHTML=`<div class="kick">${s.k}</div>`+s.h;fillDynamic();
+ sceneEl.querySelectorAll(".tally").forEach(t=>{const k=t.dataset.t;tallies[k]=tallies[k]||Array(t.querySelectorAll(".t").length).fill(0);t.querySelectorAll(".t").forEach((c,i)=>c.querySelector("b").textContent=tallies[k][i])});
+ $("note").innerHTML=`<b>Teacher:</b> ${s.n}`;setPart(s.pt);initWidgets();drawScore();setupScreen();finalScreen()}
+function apply(){const s=S[si];$("where").textContent=`${si+1} / ${S.length} · ${s.k}`;$("prog").style.width=((si+step()/Math.max(1,builds().length-base))/S.length*100)+"%";
+ const last=builds().filter(b=>b.classList.contains("on")).pop();if(last&&last.getBoundingClientRect().bottom>sceneEl.getBoundingClientRect().bottom)last.scrollIntoView({block:"end",behavior:"smooth"})}
+function render(toEnd){tmStop();show();base=builds().filter(b=>b.classList.contains("on")).length;if(toEnd)builds().forEach(b=>b.classList.add("on"));apply();sceneEl.scrollTop=toEnd?sceneEl.scrollHeight:0}
+function next(){const nx=builds().find(b=>!b.classList.contains("on"));if(nx){nx.classList.add("on");apply();return}if(si<S.length-1){si++;render()}}
+function prev(){const on=builds().filter(b=>b.classList.contains("on"));if(on.length>base){on.pop().classList.remove("on");apply();return}if(si>0){si--;render(true)}}
+function jumpPart(n){const i=S.findIndex(x=>x.part===n);if(i>=0){si=i;render()}}
+
+/* ---------- widgets ---------- */
+const stars=[0,0,0,0,0,0];let used=new Set(),mi=0,wAng=0,spinning=false,tmI=null;
+function tmStop(){clearInterval(tmI);tmI=null}
+function paintStars(){sceneEl.querySelectorAll(".stars5 .t").forEach((t,i)=>t.querySelector("b").textContent=stars[i+1]);const tot=stars.reduce((a,b)=>a+b,0),sum=stars.reduce((a,b,i)=>a+b*i,0),av=sceneEl.querySelector(".avg b");if(av)av.textContent=tot?(sum/tot).toFixed(1)+" ★ ("+tot+" votes)":"–"}
+function drawWheel(cv,ang){const x=cv.getContext("2d"),R=cv.width/2,n=WHEEL.length,cols=["#7c3aed","#0891b2","#d97706","#db2777","#4d7c0f","#2563eb"];x.clearRect(0,0,cv.width,cv.height);
+ for(let i=0;i<n;i++){const a0=ang+i*2*Math.PI/n,a1=a0+2*Math.PI/n;x.fillStyle=cols[i];x.beginPath();x.moveTo(R,R);x.arc(R,R,R-6,a0,a1);x.fill();x.save();x.translate(R,R);x.rotate((a0+a1)/2);x.fillStyle="#fff";x.font="700 19px 'Space Grotesk',Inter,system-ui,sans-serif";x.textAlign="right";x.fillText(WHEEL[i],R-20,7);x.restore()}
+ x.strokeStyle="rgba(238,241,255,.85)";x.lineWidth=4;x.beginPath();x.arc(R,R,R-6,0,7);x.stroke();x.fillStyle="#05060f";x.beginPath();x.arc(R,R,22,0,7);x.fill();
+ x.fillStyle="#eef1ff";x.beginPath();x.moveTo(R-14,2);x.lineTo(R+14,2);x.lineTo(R,30);x.fill()}
+function initWidgets(){sceneEl.querySelectorAll(".wheel canvas").forEach(c=>drawWheel(c,wAng));paintStars()}
+function widget(b){const d=b.dataset;
+ if(d.aw!==undefined){give(+d.aw,1,b);return}
+ if(d.nt){crew.n=+d.nt;saveCrew();drawScore();setupScreen();return}
+ if(d.reset!==undefined){crew.sc=[0,0,0,0];saveCrew();drawScore();b.textContent="Stars reset ✓";return}
+ if(b.classList.contains("fb")){b.parentElement.classList.toggle("open");if(b.parentElement.classList.contains("open"))sound.ding();return}
+ if(d.mc!==undefined){const box=b.closest(".opts");box.querySelectorAll("button").forEach(x=>x.classList.toggle("right",x.dataset.mc===d.ans));if(d.mc!==d.ans){b.classList.add("wrong");sound.buzz()}else sound.ding();return}
+ if(d.lw){const box=b.closest(".ladder"),order=box.dataset.order.split(","),n=+(box.dataset.n||0);
+  if(d.lw===order[n]){b.classList.add("done");const sp=document.createElement("span");sp.textContent=d.lw;box.querySelector(".rung").append(sp);box.dataset.n=n+1;sound.ding();if(n+1===order.length)box.classList.add("complete")}
+  else{b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");sound.buzz()}return}
+ if(d.hl!==undefined){b.parentElement.classList.toggle("lit");b.textContent=b.parentElement.classList.contains("lit")?"Hide":"Show";return}
+ if(d.lit!==undefined){const p=sceneEl.querySelector(".para");p.classList.toggle("lit");const on=p.classList.contains("lit");const fx=sceneEl.querySelector(".fixes");if(fx)fx.classList.toggle("show",on);b.textContent=on?(fx?"Hide the mistakes":"Hide the answers"):(fx?"Show the mistakes":"Show the answers");return}
+ if(d.topic!==undefined){const el=sceneEl.querySelector("#topic");let k=0;const it=setInterval(()=>{el.textContent=TOPICS[Math.floor(Math.random()*TOPICS.length)];sound.tick();if(++k>12){clearInterval(it);sound.ding()}},70);return}
+ if(d.peek!==undefined){b.closest(".wheel").querySelector(".wres").classList.toggle("hide");return}
+ if(d.mach!==undefined){const m=b.closest(".mach");mi=(mi+1)%MACH.length;const [r,res,mean]=MACH[mi];m.classList.add("wait");m.querySelector(".root").textContent=r;m.querySelector(".res").textContent=res;m.querySelector(".mmean").textContent=mean;setTimeout(()=>{m.classList.remove("wait");sound.ding()},1500);return}
+ if(d.pick!==undefined){const box=b.closest(".picker"),N=Math.max(2,Math.min(60,+box.querySelector("input").value||25)),out=box.querySelector(".pk");if(used.size>=N)used.clear();let k=0;const it=setInterval(()=>{out.textContent=1+Math.floor(Math.random()*N);sound.tick();if(++k>14){clearInterval(it);let v;do{v=1+Math.floor(Math.random()*N)}while(used.has(v));used.add(v);out.textContent=v;sound.ding()}},60);return}
+ if(d.spin!==undefined){if(spinning)return;spinning=true;const w=b.closest(".wheel"),cv=w.querySelector("canvas"),res=w.querySelector(".wres");res.textContent="…";
+  const start=wAng,extra=Math.PI*2*(4+Math.random()*2)+Math.random()*Math.PI*2,t0=performance.now(),dur=3800;let lastSeg=0;
+  (function an(now){const q=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-q,3);wAng=start+extra*e;drawWheel(cv,wAng);const seg=Math.floor(wAng/(Math.PI/3));if(seg!==lastSeg){lastSeg=seg;sound.tick()}
+   if(q<1)requestAnimationFrame(an);else{spinning=false;const n=WHEEL.length,top=(((-Math.PI/2-wAng)%(2*Math.PI))+2*Math.PI)%(2*Math.PI);res.textContent=WHEEL[Math.floor(top/(2*Math.PI/n))];sound.ding()}})(t0);return}
+ if(d.rv){b.closest(".rev").classList.toggle("show-"+d.rv);return}
+ if(d.tm){const box=b.closest(".timer"),out=box.querySelector("b"),tot=+box.dataset.sec,fmt=v=>`${Math.floor(v/60)}:${String(v%60).padStart(2,"0")}`;tmStop();box.classList.remove("done");
+  if(d.tm==="re"){out.textContent=fmt(tot);box.dataset.left=tot;box.dataset.run="0";box.querySelector("[data-tm=go]").textContent="Start";return}
+  let left=+(box.dataset.left||tot);if(box.dataset.run==="1"){box.dataset.run="0";b.textContent="Start";return}
+  box.dataset.run="1";b.textContent="Pause";tmI=setInterval(()=>{left--;box.dataset.left=left;out.textContent=fmt(Math.max(0,left));if(left<=0){tmStop();box.dataset.run="0";b.textContent="Start";box.classList.add("done");sound.alarm()}},1000);return}
+ if(d.d&&d.st===undefined){const t=b.closest(".tally");if(!t)return;const c=[...t.querySelectorAll(".t")].indexOf(b.closest(".t")),k=t.dataset.t;tallies[k][c]=Math.max(0,tallies[k][c]+ +d.d);b.closest(".t").querySelector("b").textContent=tallies[k][c];return}
+ if(d.st){stars[+d.st]=Math.max(0,stars[+d.st]+ +d.d);paintStars();return}
+}
+
+
+/* ---------- crews ---------- */
+const CREW_COL=["#a78bfa","#22d3ee","#fbbf24","#f472b6"];
+let crew={n:2,names:["Comets","Rockets","Meteors","Nebulas"],sc:[0,0,0,0]};
+try{const v=JSON.parse(localStorage.getItem("lm-crews")||"null");if(v&&v.names&&v.sc)crew=v}catch(e){}
+function saveCrew(){try{localStorage.setItem("lm-crews",JSON.stringify(crew))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function drawScore(bump){const max=Math.max(...crew.sc.slice(0,crew.n));
+ $("score").innerHTML=crew.names.slice(0,crew.n).map((nm,i)=>`<div class="crew ${crew.sc[i]===max&&max>0?"lead":""} ${bump===i?"bump":""}" data-ci="${i}"><i style="background:${CREW_COL[i]}"></i>${esc(nm)} <b>${crew.sc[i]}★</b><button data-cs="${i}" data-cd="-1" aria-label="minus">−</button><button data-cs="${i}" data-cd="1" aria-label="plus">+</button></div>`).join("");
+ if(bump!==undefined)setTimeout(()=>{const c=document.querySelector(`.crew[data-ci="${bump}"]`);c&&c.classList.remove("bump")},260);
+ sceneEl.querySelectorAll(".award").forEach(a=>a.innerHTML=`<span>Award ★</span>`+crew.names.slice(0,crew.n).map((nm,i)=>`<button data-aw="${i}"><i style="background:${CREW_COL[i]}"></i>${esc(nm)}</button>`).join(""));
+ if($("big").classList.contains("on"))drawBig()}
+function give(i,d,from){crew.sc[i]=Math.max(0,crew.sc[i]+d);saveCrew();
+ if(d>0&&from){const r=from.getBoundingClientRect(),c=document.querySelector(`.crew[data-ci="${i}"]`),cr=c?c.getBoundingClientRect():{left:innerWidth-80,top:20,width:0,height:0};
+  const f=document.createElement("div");f.className="fly";f.textContent="★";f.style.left=(r.left+r.width/2-17)+"px";f.style.top=(r.top-10)+"px";document.body.append(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=(cr.left+cr.width-60)+"px";f.style.top=(cr.top)+"px";f.style.transform="scale(.6) rotate(360deg)"}));
+  setTimeout(()=>{f.remove();drawScore(i);sound.ding()},820)}else drawScore(d>0?i:undefined)}
+function drawBig(){const max=Math.max(1,...crew.sc.slice(0,crew.n));$("bigIn").innerHTML=`<h2 style="margin:0">Scoreboard</h2>`+crew.names.slice(0,crew.n).map((nm,i)=>`<div class="r"><span>${esc(nm)}</span><div class="track"><span style="width:${crew.sc[i]/max*100}%;background:${CREW_COL[i]}"></span></div><span style="color:#fde047">${crew.sc[i]}★</span></div>`).join("")+`<p class="hint">Press B or click to close</p>`}
+function toggleBig(){const b=$("big");b.classList.toggle("on");if(b.classList.contains("on"))drawBig()}
+$("big").onclick=()=>toggleBig();$("scBtn").onclick=e=>{e.stopPropagation();toggleBig()};
+$("score").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();give(+b.dataset.cs,+b.dataset.cd)});
+function setupScreen(){const box=sceneEl.querySelector("#nTeams");if(!box)return;box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.nt===crew.n));
+ sceneEl.querySelector("#names").innerHTML=crew.names.slice(0,crew.n).map((nm,i)=>`<label><i style="width:.8em;height:.8em;border-radius:50%;background:${CREW_COL[i]}"></i><input data-nm="${i}" value="${esc(nm)}" maxlength="18" aria-label="Team ${i+1} name"></label>`).join("");
+ sceneEl.querySelectorAll("[data-nm]").forEach(inp=>inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()});sceneEl.querySelectorAll("[data-nm]").forEach(inp=>inp.oninput=()=>{crew.names[+inp.dataset.nm]=inp.value.trim()||"Team "+(+inp.dataset.nm+1);saveCrew();drawScore()})}
+function finalScreen(){const pod=sceneEl.querySelector("#podium");if(!pod)return;const order=crew.names.slice(0,crew.n).map((nm,i)=>({nm,i,sc:crew.sc[i]})).sort((a,b)=>b.sc-a.sc);const max=Math.max(1,order[0].sc);
+ const seq=order.length>=3?[order[1],order[0],order[2],...order.slice(3)]:order;
+ pod.innerHTML=seq.map(o=>`<div class="pod"><span class="cr">${o===order[0]?"🏆":""}</span><span class="nm">${esc(o.nm)}</span><div class="bar2" data-h="${Math.max(10,o.sc/max*74)}" style="background:${CREW_COL[o.i]}">${o.sc}★</div></div>`).join("");
+ setTimeout(()=>pod.querySelectorAll(".bar2").forEach(b=>b.style.height=b.dataset.h+"%"),120);
+ const top=order.filter(o=>o.sc===order[0].sc);sceneEl.querySelector("#winner").innerHTML=order[0].sc?`Winners: <b style="color:#fde047">${top.map(o=>esc(o.nm)).join(" & ")}</b> with ${order[0].sc} stars!`:"No stars yet: award some during the missions!";
+ if(order[0].sc){burst=1;sound.alarm()}}
+
+function fillDynamic(){const sd=sceneEl.querySelector("#sides");if(sd)sd.innerHTML=`<div class="sv2">${crew.names.slice(0,crew.n).map((nm,i)=>`<div class="t"><i style="display:inline-block;width:.7em;height:.7em;border-radius:50%;background:${CREW_COL[i]}"></i>${esc(nm)}: <b style="color:${i%2?"var(--bad)":"var(--ok)"}">${i%2?"REJECT ✗":"RECOMMEND ✓"}</b></div>`).join("")}</div>`;
+ const bt=sceneEl.querySelector("#battleTally");if(bt)bt.innerHTML=crew.names.slice(0,crew.n).map((nm,i)=>`<div class="t">${esc(nm)} <b>0</b><button data-d="-1">−</button><button data-d="1">+</button></div>`).join("")}
+/* ---------- input ---------- */
+addEventListener("keydown",e=>{if(e.target.matches("input"))return;const k=e.key;
+ if(["ArrowRight"," ","PageDown","Enter"].includes(k)){e.preventDefault();next()}
+ else if(["ArrowLeft","PageUp","Backspace"].includes(k)){e.preventDefault();prev()}
+ else if(k==="n"||k==="N")toggleNotes();else if(k==="s"||k==="S")toggleSound();else if(k==="f"||k==="F")fs();else if("123".includes(k)&&k.length===1)jumpPart(+k);else if(k==="b"||k==="B")toggleBig();wake()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b){if(sceneEl.contains(b))widget(b);return}if(e.target.closest("input,.wheel,.picker,.names,.score"))return;next()});
+$("fwd").onclick=e=>{e.stopPropagation();next()};$("back").onclick=e=>{e.stopPropagation();prev()};
+document.querySelectorAll(".bar [data-part]").forEach(b=>b.onclick=e=>{e.stopPropagation();jumpPart(+b.dataset.part)});
+function toggleNotes(){const on=document.body.classList.toggle("notes");$("nBtn").setAttribute("aria-pressed",on)}
+$("nBtn").onclick=e=>{e.stopPropagation();toggleNotes()};
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
+$("fBtn").onclick=e=>{e.stopPropagation();fs()};
+let idleT;function wake(){document.body.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add("idle"),3500)}
+addEventListener("mousemove",wake);
+let tx=null;addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(dx>60)prev();else if(dx<-60)next()},{passive:true});
+
+/* ---------- space ---------- */
+const cv=$("sky"),cx=cv.getContext("2d");let W=0,H=0;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}addEventListener("resize",size);size();
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const THEMES={0:{a:"#4d7c0f",b:"#1e3a8a",pl:["#a3e635","#3f6212"],px:.8,py:.4,ring:0},5:{a:"#a16207",b:"#7c3aed",pl:["#fde047","#a16207"],px:.8,py:.35,ring:1},1:{a:"#7c3aed",b:"#1e3a8a",pl:["#8b5cf6","#312e81"],px:.78,py:.3,ring:1},2:{a:"#0891b2",b:"#134e4a",pl:["#22d3ee","#0e7490"],px:.8,py:.68,ring:0},3:{a:"#b45309",b:"#7c2d12",pl:["#fbbf24","#b45309"],px:.76,py:.34,ring:1},4:{a:"#be185d",b:"#581c87",pl:["#f472b6","#9d174d"],px:.82,py:.62,ring:0}};
+let curPart=0,warp=0;const col={a:hex("#7c3aed"),b:hex("#1e3a8a"),p0:hex("#8b5cf6"),p1:hex("#312e81")},tcol={...col};let px=.78,py=.3,tpx=.78,tpy=.3,ring=1,ringT=1;
+let started=false;function setPart(n){if(started&&n===curPart)return;const first=!started;started=true;curPart=n;const t=THEMES[n];tcol.a=hex(t.a);tcol.b=hex(t.b);tcol.p0=hex(t.pl[0]);tcol.p1=hex(t.pl[1]);tpx=t.px;tpy=t.py;ringT=t.ring;
+ document.documentElement.style.setProperty("--acc",ACC[n]);document.querySelectorAll(".bar [data-part]").forEach(b=>b.classList.toggle("cur",+b.dataset.part===n));if(!first){warp=1;sound.whoosh()}}
+const stars3=[0,1,2].map(l=>Array.from({length:[220,120,50][l]},()=>({x:Math.random(),y:Math.random(),r:[.6,1.1,1.8][l]*(0.6+Math.random()*.7),tw:Math.random()*6})));
+const neb=Array.from({length:7},(_,i)=>({x:Math.random(),y:Math.random(),r:.25+Math.random()*.3,s:(Math.random()-.5)*.004,k:i%2}));
+let burst=0;const bstars=Array.from({length:90},()=>({a:Math.random()*6.28,v:.2+Math.random()*.9,r:2+Math.random()*4}));let shoot=null,t=0,last=performance.now();const reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ for(const k in col)col[k]=mix(col[k],tcol[k],Math.min(1,dt*1.5));px+=(tpx-px)*Math.min(1,dt*1.2);py+=(tpy-py)*Math.min(1,dt*1.2);ring+=(ringT-ring)*Math.min(1,dt*1.5);
+ cx.fillStyle="#04050d";cx.fillRect(0,0,W,H);
+ neb.forEach(n=>{n.x+=n.s*dt;if(n.x<-.3)n.x=1.3;if(n.x>1.3)n.x=-.3;const g=cx.createRadialGradient(n.x*W,n.y*H,0,n.x*W,n.y*H,n.r*Math.max(W,H));const c=n.k?col.a:col.b;g.addColorStop(0,rgba(c,.28));g.addColorStop(1,rgba(c,0));cx.fillStyle=g;cx.fillRect(0,0,W,H)});
+ const cxm=W*.5,cym=H*.5,sp=reduce?0:1;
+ stars3.forEach((L,l)=>{const v=(l+1)*.004*sp;L.forEach(s=>{s.x-=v*dt;if(s.x<0)s.x+=1;const x=s.x*W,y=s.y*H,a=.5+.5*Math.sin(t*2+s.tw);
+  if(warp>.02){const dx=x-cxm,dy=y-cym,len=warp*(l+1)*.12;cx.strokeStyle=`rgba(255,255,255,${.6*a})`;cx.lineWidth=s.r;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+dx*len,y+dy*len);cx.stroke()}
+  else{cx.fillStyle=`rgba(255,255,255,${(.35+.55*a)*(l===0?.7:1)})`;cx.beginPath();cx.arc(x,y,s.r,0,7);cx.fill()}})});
+ warp=Math.max(0,warp-dt*.9);
+ const R=Math.min(W,H)*.17,X=px*W,Y=py*H+Math.sin(t*.4)*6;
+ let g=cx.createRadialGradient(X,Y,R*.8,X,Y,R*2.2);g.addColorStop(0,rgba(col.p0,.22));g.addColorStop(1,rgba(col.p0,0));cx.fillStyle=g;cx.fillRect(0,0,W,H);
+ if(ring>.02){cx.save();cx.translate(X,Y);cx.rotate(-.35);cx.strokeStyle=rgba(col.p0,.45*ring);cx.lineWidth=R*.08;cx.beginPath();cx.ellipse(0,0,R*1.75,R*.42,0,Math.PI,2*Math.PI);cx.stroke();cx.restore()}
+ g=cx.createRadialGradient(X-R*.35,Y-R*.4,R*.1,X,Y,R);g.addColorStop(0,rgba(mix(col.p0,[255,255,255],.35),1));g.addColorStop(.55,rgba(col.p0,1));g.addColorStop(1,rgba(col.p1,1));cx.fillStyle=g;cx.beginPath();cx.arc(X,Y,R,0,7);cx.fill();
+ cx.save();cx.beginPath();cx.arc(X,Y,R,0,7);cx.clip();cx.strokeStyle=rgba(col.p1,.35);cx.lineWidth=R*.07;for(let i=-3;i<=3;i++){cx.beginPath();cx.ellipse(X,Y+i*R*.28,R*1.1,R*.08,0,0,7);cx.stroke()}
+ g=cx.createLinearGradient(X-R,Y,X+R,Y);g.addColorStop(0,"rgba(0,0,0,0)");g.addColorStop(1,"rgba(0,0,0,.55)");cx.fillStyle=g;cx.fillRect(X-R,Y-R,2*R,2*R);cx.restore();
+ if(ring>.02){cx.save();cx.translate(X,Y);cx.rotate(-.35);cx.strokeStyle=rgba(col.p0,.6*ring);cx.lineWidth=R*.08;cx.beginPath();cx.ellipse(0,0,R*1.75,R*.42,0,0,Math.PI);cx.stroke();cx.restore()}
+ if(!reduce&&!shoot&&Math.random()<dt*.15)shoot={x:Math.random()*W*.8+W*.2,y:Math.random()*H*.4,l:0};
+ if(shoot){shoot.l+=dt;const k=shoot.l/0.9,x=shoot.x-k*W*.35,y=shoot.y+k*H*.18;const gg=cx.createLinearGradient(x,y,x+90,y-46);gg.addColorStop(0,"rgba(255,255,255,.9)");gg.addColorStop(1,"rgba(255,255,255,0)");cx.strokeStyle=gg;cx.lineWidth=2;cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+90,y-46);cx.stroke();if(k>1)shoot=null}
+ if(burst>0){const k=1-burst;bstars.forEach(b=>{const d=k*b.v*Math.max(W,H)*.6,x=W*.5+Math.cos(b.a)*d,y=H*.45+Math.sin(b.a)*d+k*k*H*.2;cx.fillStyle=`rgba(253,224,71,${burst})`;cx.font=`${b.r*5}px sans-serif`;cx.fillText("★",x,y)});burst=Math.max(0,burst-dt*.35)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- sound ---------- */
+const sound={on:false,ctx:null,hum:null,
+ init(){if(this.ctx)return;try{const c=this.ctx=new (window.AudioContext||window.webkitAudioContext)();const g=c.createGain();g.gain.value=0;g.connect(c.destination);
+  [55,82.4,110].forEach((f,i)=>{const o=c.createOscillator();o.type="sine";o.frequency.value=f;const og=c.createGain();og.gain.value=[.5,.25,.15][i];o.connect(og).connect(g);o.start()});this.hum=g}catch(e){this.ctx=null}},
+ tone(f,d,v,type="sine",f2){if(!this.on||!this.ctx)return;try{const c=this.ctx,o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(c.destination);o.start();o.stop(n+d)}catch(e){}},
+ ding(){this.tone(880,.25,.18);setTimeout(()=>this.tone(1320,.3,.12),70)},buzz(){this.tone(160,.25,.15,"square")},tick(){this.tone(2200,.03,.05,"square")},
+ alarm(){[0,200,400].forEach(d=>setTimeout(()=>this.tone(740,.15,.2,"triangle"),d))},whoosh(){this.tone(200,1,.12,"sawtooth",1600)}};
+function toggleSound(){sound.on=!sound.on;$("sBtn").setAttribute("aria-pressed",sound.on);if(sound.on){sound.init();if(sound.ctx){sound.ctx.resume();sound.hum.gain.setTargetAtTime(.04,sound.ctx.currentTime,1)}}else if(sound.ctx)sound.hum.gain.setTargetAtTime(0,sound.ctx.currentTime,.3)}
+$("sBtn").onclick=e=>{e.stopPropagation();toggleSound()};
+
+render();wake();
+}
+</script>
+</body>
+</html>
