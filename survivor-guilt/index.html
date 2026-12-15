@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Moral Logic of Survivor Guilt</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: calm and serious, for a heavy subject; the crew game keeps it lively.
+   IDEA: a night by the water where lanterns rise, one for every person remembered.
+   PICTURE: full-screen canvas: night sky, a low moon, dark hills, still water, paper lanterns drifting up.
+   COLOUR and TYPE: deep indigo night, warm lantern amber; one accent per part (orange, rose, teal, gold); Fraunces + Inter.
+   LAYOUT: words on the left over a soft scrim; slim control strip at the bottom. */
+:root{color-scheme:dark;--ink:#f7efe3;--dim:#c3b9ab;--acc:#fb923c;--ok:#86efac;--bad:#fb7185;--panel:rgba(14,14,32,.76);--line:rgba(247,239,227,.18)}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:#070818;color:var(--ink);overflow:hidden;font:18px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif}
+#sky{position:fixed;inset:0;width:100%;height:100%;display:block}
+.scrim{position:fixed;inset:0;pointer-events:none;background:linear-gradient(90deg,rgba(6,6,18,.86) 0%,rgba(6,6,18,.55) 45%,rgba(6,6,18,0) 75%)}
+h1,h2,h3,.disp{font-family:Fraunces,Georgia,"Times New Roman",serif}
+main{position:fixed;inset:56px 0 56px 0;display:flex;align-items:center;padding:4vh 6vw;pointer-events:none}
+.scene{width:min(1240px,100%);max-height:100%;overflow:auto;pointer-events:auto;scrollbar-width:none}
+.scene::-webkit-scrollbar{display:none}
+.kick{font:600 clamp(13px,1.15vw,18px) Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--acc);margin-bottom:1.2vh;transition:color .6s}
+h1{font-size:clamp(46px,7.4vw,124px);line-height:.98;margin:0 0 2vh;font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(32px,4.2vw,68px);line-height:1.05;margin:0 0 2.4vh;font-weight:700;max-width:20ch;text-wrap:balance}
+h1 em,h2 em{font-style:italic;color:var(--acc);transition:color .6s}
+.say{font-size:clamp(20px,2.2vw,36px);line-height:1.32;margin:0 0 2vh;max-width:34ch}
+.ask{font-size:clamp(22px,2.5vw,40px);line-height:1.22;margin:1vh 0 2vh;padding-left:.6em;border-left:5px solid var(--acc);max-width:32ch;font-family:Fraunces,Georgia,serif}
+.ans{font-size:clamp(20px,2.1vw,34px);line-height:1.3;margin:0 0 2vh;padding:.5em .8em;border-radius:12px;background:rgba(134,239,172,.1);border:1px solid rgba(134,239,172,.5);max-width:36ch}
+.hint{color:var(--dim);font-size:clamp(14px,1.2vw,18px);margin-top:3vh}
+.b{opacity:0;transform:translateY(14px);transition:opacity .6s,transform .6s;visibility:hidden}
+.b.on{opacity:1;transform:none;visibility:visible}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;min-height:44px;min-width:44px;color:var(--ink);background:rgba(247,239,227,.12)}
+button:hover{background:rgba(247,239,227,.22)}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;backdrop-filter:blur(3px)}
+.list{list-style:none;padding:0;margin:0 0 1vh;font-size:clamp(19px,2vw,32px);line-height:1.35;max-width:1000px}
+.list li{padding:.35em 0;border-bottom:1px solid var(--line)}.list b{color:var(--acc);font-weight:700;margin-right:.5em}
+.grid2,.grid3{display:grid;gap:1vh 1.2vw}.grid2{grid-template-columns:repeat(2,minmax(0,1fr));max-width:1100px}.grid3{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1150px}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.4vw;max-width:1200px;font-size:clamp(16px,1.5vw,24px);margin-bottom:1vh}
+.side{padding:1.6vh 1.4vw}.side h3{margin:0 0 .6vh;font-size:clamp(22px,2.1vw,34px);color:var(--acc)}.side p{margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:.8vw;margin:0 0 2vh}.chips span{font:700 clamp(22px,2.4vw,40px) Fraunces,Georgia,serif;padding:.15em .7em;border-radius:12px;background:var(--panel);border:1px solid var(--line)}
+.flip{margin:0 0 .4vh}.flip .fb{width:100%;font-size:clamp(17px,1.55vw,25px);padding:.4em .9em;text-align:left;min-height:48px;background:var(--panel);border:1px solid var(--line)}
+.flip.sm .fb{width:auto;min-height:40px;font-size:clamp(15px,1.3vw,20px);padding:.2em .9em}.flip.sm .back{font-size:clamp(18px,1.65vw,26px);color:var(--ink);font-weight:400}
+.flip .back{display:none;margin:.3em 0 0 .6em;font-size:clamp(17px,1.65vw,26px);color:var(--ok);font-weight:600}.flip.open .back{display:block}.flip.open .fb{border-color:var(--ok)}
+.flip .back i{color:var(--ink);font-weight:400}
+.mcq{margin:0 0 1.4vh}.mcq .q{font-size:clamp(19px,1.9vw,30px);margin:0 0 .5vh}.opts{display:flex;flex-wrap:wrap;gap:.6vw}
+.opts button{font-size:clamp(16px,1.45vw,23px);padding:.3em 1em;border:1px solid var(--line)}.opts button.right{background:#166534;border-color:var(--ok)}.opts button.wrong{background:rgba(251,113,133,.45)}
+.tally{display:flex;flex-wrap:wrap;gap:1vw;margin:1vh 0 2vh}
+.t{display:flex;align-items:center;gap:.6em;padding:.4em .5em .4em .9em;border-radius:999px;background:var(--panel);border:1px solid var(--line);font-size:clamp(16px,1.5vw,24px)}
+.t b{font:700 1.4em Fraunces,Georgia,serif;min-width:1.4em;text-align:center}.t button{border-radius:999px;font-size:1.1em}
+.t.ro{padding-right:.9em;opacity:.8}
+.jig{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1.2vh 1.2vw;max-width:1200px;margin-bottom:1vh}
+.card{padding:1vh 1.2vw}.card .top{display:flex;align-items:baseline;gap:.6em;flex-wrap:wrap}
+.card .lt{font:700 clamp(30px,3vw,50px) Fraunces,Georgia,serif;color:var(--acc);line-height:1}.card h3{margin:0;font-size:clamp(19px,1.8vw,29px)}
+.card .pg{color:var(--dim);font-size:clamp(13px,1.1vw,17px)}
+.card ol{margin:.4vh 0 .3vh;padding-left:1.3em;font-size:clamp(17px,1.6vw,25px);line-height:1.3}
+.who{display:flex;gap:.4em;flex-wrap:wrap;margin-top:.3vh}.who span{font:600 clamp(13px,1.1vw,17px) Inter,sans-serif;padding:.15em .7em;border-radius:999px;color:#0b0b18}
+.picker{display:flex;flex-wrap:wrap;align-items:center;gap:.8em;margin:1vh 0 2vh;font-size:clamp(16px,1.4vw,22px)}
+.picker input{width:4.5em;font:inherit;font-size:20px;padding:6px 8px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px}
+.picker .pk{font:700 clamp(40px,4.5vw,72px) Fraunces,Georgia,serif;color:var(--acc);min-width:2ch;text-align:center}
+.timer{display:flex;align-items:center;gap:.8em;margin:1vh 0 1.4vh;font-size:clamp(18px,1.6vw,26px);flex-wrap:wrap}.timer b{font:700 2.1em Fraunces,Georgia,serif;font-variant-numeric:tabular-nums;min-width:3.2ch}.timer.done b{color:var(--bad)}.timer button{padding:0 14px}
+.badge{display:inline-flex;align-items:center;gap:.5em;font:600 clamp(13px,1.1vw,17px) Inter,sans-serif;letter-spacing:.08em;padding:.35em .9em;border-radius:999px;border:1px solid var(--acc);color:var(--acc);margin-bottom:2vh}
+.bar{position:fixed;left:0;right:0;bottom:0;height:56px;display:flex;align-items:center;gap:8px;padding:0 max(2vw,10px);background:linear-gradient(transparent,rgba(5,5,14,.92));transition:opacity .4s}
+.bar .where{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{font-size:14px;padding:0 12px;white-space:nowrap}.bar button[data-part]{border:1px solid var(--line)}.bar button[data-part].cur{background:var(--acc);color:#0b0b18;font-weight:700}
+.bar button[aria-pressed=true]{background:var(--acc);color:#0b0b18}
+.prog{position:fixed;left:0;bottom:0;height:3px;background:var(--acc);transition:width .5s,background .6s}
+.note{position:fixed;right:max(2vw,10px);top:2vh;width:min(380px,80vw);padding:12px 14px;border-radius:12px;background:rgba(5,5,14,.92);border:1px solid var(--acc);font-size:15px;display:none;z-index:6}
+body.notes .note{display:block}body.idle{cursor:none}body.idle .bar{opacity:0}
+.score{position:fixed;top:12px;right:max(2vw,10px);display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;z-index:5;max-width:70vw}
+.crew{display:flex;align-items:center;gap:.5em;padding:.3em .4em .3em .8em;border-radius:999px;background:rgba(7,8,24,.8);border:1px solid var(--line);font:600 clamp(14px,1.2vw,18px) Inter,sans-serif;transition:transform .25s}
+.crew i{width:.7em;height:.7em;border-radius:50%;display:inline-block}.crew b{font:700 1.35em Fraunces,Georgia,serif;min-width:2.2ch;text-align:right;color:#fde047}
+.crew button{min-height:30px;min-width:30px;padding:0;border-radius:999px;font-size:15px}.crew.bump{transform:scale(1.18)}.crew.lead{border-color:#fde047;box-shadow:0 0 18px rgba(253,224,71,.35)}
+.award{display:flex;flex-wrap:wrap;align-items:center;gap:.6vw;margin:.4vh 0 1.8vh;font:600 clamp(14px,1.2vw,18px) Inter,sans-serif;color:var(--dim)}
+.award button{font:600 clamp(15px,1.3vw,20px) Inter,sans-serif;padding:0 14px;border:1px solid var(--line)}.award button i{width:.65em;height:.65em;border-radius:50%;display:inline-block;margin-right:.4em}
+.fly{position:fixed;z-index:9;font-size:34px;color:#fde047;pointer-events:none;transition:left .8s cubic-bezier(.5,0,.3,1),top .8s cubic-bezier(.5,0,.3,1),transform .8s,opacity .8s;text-shadow:0 0 14px rgba(253,224,71,.8)}
+.setup{display:grid;gap:1.2vh;max-width:900px}.setup .row{display:flex;flex-wrap:wrap;gap:.8vw;align-items:center}
+.setup .row button{font:600 clamp(16px,1.4vw,22px) Inter,sans-serif;padding:0 18px}.setup .row button.on{background:var(--acc);color:#0b0b18}
+.names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1vh 1vw}.names label{display:flex;align-items:center;gap:.6em;font:600 clamp(16px,1.4vw,22px) Inter,sans-serif}
+.names input{flex:1;font:inherit;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:46px}
+.podium{display:flex;align-items:flex-end;gap:2vw;height:42vh;margin:2vh 0}.pod{flex:1;height:100%;max-width:200px;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:.6vh}
+.pod .bar2{width:100%;border-radius:12px 12px 0 0;transition:height 1.4s cubic-bezier(.2,.9,.3,1);height:0;display:flex;align-items:flex-start;justify-content:center;padding-top:.6vh;font:700 clamp(22px,2.4vw,40px) Fraunces,Georgia,serif;color:#0b0b18}
+.pod .nm{font:600 clamp(18px,1.7vw,28px) Inter,sans-serif}.pod .cr{font-size:clamp(26px,3vw,48px)}
+.bigscore{position:fixed;inset:0;z-index:8;display:none;place-items:center;background:rgba(5,5,14,.9)}.bigscore.on{display:grid}
+.bigscore .in{display:grid;gap:2vh;width:min(900px,90vw)}.bigscore .r{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:1.4vw;font:700 clamp(24px,3vw,52px) Fraunces,Georgia,serif}
+.bigscore .track{height:clamp(16px,2.2vh,28px);border-radius:999px;background:rgba(247,239,227,.1);overflow:hidden}.bigscore .track span{display:block;height:100%;border-radius:999px;transition:width .8s}
+.race{padding:2.2vh 2vw;max-width:1150px;margin-bottom:1.2vh}.rtop{display:flex;justify-content:space-between;align-items:center;gap:1em;font:600 clamp(14px,1.2vw,18px) Inter,sans-serif;color:var(--dim)}
+.dots{display:flex;gap:.4em}.dots i{width:.7em;height:.7em;border-radius:50%;background:var(--line)}.dots i.on{background:var(--acc)}
+.rs{font:500 clamp(24px,2.7vw,44px)/1.38 Fraunces,Georgia,serif;margin:1.2vh 0}.rs mark{background:var(--acc);color:#0b0b18;padding:0 .2em;border-radius:6px;font-weight:700}
+.rs .cl{transition:color .4s}.race.shown .rs .cl{color:var(--ok);text-decoration:underline wavy var(--ok);text-underline-offset:6px}
+.rm{margin:0;font-size:clamp(20px,2.1vw,34px);color:var(--ok);font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .5s,transform .5s}.race.shown .rm{opacity:1;transform:none}
+.rctl{display:flex;flex-wrap:wrap;align-items:center;gap:.8vw}.rctl>button{font-weight:700;padding:0 18px;font-size:clamp(16px,1.4vw,22px)}.rctl .timer{margin:0}
+body.light .rs mark{color:#fff}
+body.light b[style*="fde047"]{color:#a16207!important}
+body.light{--ink:#1c1917;--dim:#57534e;--ok:#15803d;--bad:#be123c;--panel:rgba(255,251,243,.9);--line:rgba(28,25,23,.2);background:#fbf3e4}
+body.light .scrim{background:linear-gradient(90deg,rgba(253,248,238,.93) 0%,rgba(253,248,238,.75) 48%,rgba(253,248,238,0) 78%)}
+body.light .ans{background:rgba(21,128,61,.1);border-color:rgba(21,128,61,.5)}
+body.light .opts button.right{background:#bbf7d0;color:#14532d}body.light .opts button.wrong{background:#fecdd3}
+body.light .crew,body.light .note{background:rgba(255,251,243,.95)}body.light .crew b,body.light .t b{color:#a16207}body.light .bigscore{background:rgba(251,243,228,.95)}
+body.light .bar{background:linear-gradient(transparent,rgba(251,243,228,.95))}body.light .fly{color:#ca8a04}
+body.light button{background:rgba(28,25,23,.08)}body.light button:hover{background:rgba(28,25,23,.16)}
+@media(max-width:760px){body.light .scrim{background:linear-gradient(0deg,rgba(253,248,238,.95) 10%,rgba(253,248,238,.7) 60%,rgba(253,248,238,.3))}}
+@media(max-width:760px){.score{top:auto;bottom:62px;right:8px}.crew{font-size:12px}.jig{grid-template-columns:1fr}
+.scrim{background:linear-gradient(0deg,rgba(6,6,18,.9) 10%,rgba(6,6,18,.55) 60%,rgba(6,6,18,.25))}main{align-items:flex-end;padding:3vh 5vw}
+.grid2,.grid3,.three{grid-template-columns:1fr}.bar .lbl,.bar .lbl2{display:none}}
+@media (prefers-reduced-motion:reduce){.b{transition:none}}
+</style>
+</head>
+<body>
+<canvas id="sky"></canvas><div class="scrim"></div>
+<main><div class="scene" id="scene"></div></main>
+<div class="note" id="note"></div><div class="score" id="score"></div><div class="bigscore" id="big"><div class="in" id="bigIn"></div></div>
+<div class="bar"><button id="back" aria-label="Back">◀</button><button id="fwd" aria-label="Next">▶</button><div class="where" id="where"></div>
+<button data-part="1">1<span class="lbl2"> Background</span></button><button data-part="2">2<span class="lbl2"> Words</span></button><button data-part="3">3<span class="lbl2"> First read</span></button><button data-part="4">4<span class="lbl2"> Main idea</span></button>
+<button id="scBtn">Scores<span class="lbl"> (B)</span></button><button id="nBtn" aria-pressed="false">Notes<span class="lbl"> (N)</span></button><button id="sBtn" aria-pressed="false">Sound<span class="lbl"> (S)</span></button><button id="lBtn" aria-pressed="false">Light<span class="lbl"> (L)</span></button><button id="fBtn">Full screen<span class="lbl"> (F)</span></button></div>
+<div class="prog" id="prog"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const ACC={0:"#fcd34d",1:"#fb923c",2:"#f472b6",3:"#5eead4",4:"#fde68a",5:"#fde047"},ACC_L={0:"#a16207",1:"#c2410c",2:"#be185d",3:"#0f766e",4:"#a16207",5:"#a16207"};
+let light=false;try{light=localStorage.getItem("sg-light")==="1"}catch(e){}
+function accFor(n){return (light?ACC_L:ACC)[n]}
+/* ---------- building blocks ---------- */
+const T=(sec,label)=>`<div class="timer b" data-sec="${sec}"><span>${label}</span><b>${Math.floor(sec/60)}:${String(sec%60).padStart(2,"0")}</b><button data-tm="go">Start</button><button data-tm="re">Reset</button></div>`;
+const tally=(id,labels)=>`<div class="tally b" data-t="${id}">${labels.map(l=>`<div class="t">${l} <b>0</b><button data-d="-1" aria-label="minus">−</button><button data-d="1" aria-label="plus">+</button></div>`).join("")}</div>`;
+const mcq=(q,opts,ans)=>`<div class="mcq b"><p class="q">${q}</p><div class="opts">${opts.map((o,i)=>`<button data-mc="${i}" data-ans="${ans}">${o}</button>`).join("")}</div></div>`;
+const flipS=(front,back)=>`<div class="flip sm b"><button class="fb">${front}</button><div class="back">${back}</div></div>`;
+const flip=(front,back)=>`<div class="flip b"><button class="fb">${front}</button><div class="back">${back}</div></div>`;
+const PICK=`<div class="picker b"><span>Students in class</span><input type="number" min="2" max="60" value="25" aria-label="Number of students"><button data-pick>Pick a student</button><b class="pk">–</b></div>`;
+const AW=`<div class="award b"></div>`;
+const OBJ=["explain what survivor guilt is","use the six concept words correctly","find the main idea of Sherman's essay"];
+const RACE=[
+ ["burden","Carrying heavy bags of water up the hill every day was a <w> for the old man; he was always [[tired]] and wished someone could [[help]] him.","something heavy or hard that you must carry or deal with"],
+ ["conscience","Nobody saw Ali take the money, but his <w> kept [[telling him it was wrong]], so he gave it back.","your inner sense of right and wrong"],
+ ["entrusted","Before she travelled, my aunt <w> me with her house keys and her cat, because she knew I would [[look after them]].","given someone the responsibility for something or someone"],
+ ["culpability","The video showed the driver was [[on his phone]], so the police had no doubt about his <w> for the [[crash]].","being responsible for something wrong; blame"],
+ ["remorse","After he shouted at his little sister and made her cry, Omar felt deep <w> and [[said sorry]] many times.","deep regret for something you did wrong"],
+ ["empathic","Mona is very <w>: when her friend lost her grandmother, Mona [[felt her sadness as if it were her own]].","able to understand and share other people's feelings"]];
+const WORDS=["burden","conscience","entrusted","culpability","remorse","empathic"];
+const PARTS=[
+ {l:"A",pg:"pp. 80–81",h:"Two soldiers, two kinds of guilt",q:["Who is Pulaski, and what did he do for Capt. Bonenberger?","What is the difference between <i>subjective</i> and <i>objective</i> guilt?"]},
+ {l:"B",pg:"p. 82",h:"Duty, love and luck",q:["Why do officers talk about “my soldiers”?","Why doesn't Sherman like the term “agent-regret”?"]},
+ {l:"C",pg:"pp. 82–83",h:"Capt. Prior and Private Mayek",q:["What went wrong, and was Capt. Prior to blame?","Who did Prior write letters to, and why?"]},
+ {l:"D",pg:"pp. 83–84",h:"The ending",q:["Why does Sherman say the guilt is “fitting”?","What do soldiers need to give themselves in the end?"]}];
+
+/* ---------- screens ---------- */
+const S=[
+{part:0,k:"Crews",setup:1,h:`<h1 class="b on">Your <em>crews</em></h1><div class="setup b on"><p class="say" style="margin:0">How many teams?</p><div class="row" id="nTeams">${[2,3,4].map(n=>`<button data-nt="${n}">${n} teams</button>`).join("")}</div><div class="names" id="names"></div><div class="row"><button data-reset>Reset all stars</button></div></div><p class="say b">Same crews and stars as Language Missions. The crew with the most <b style="color:#fde047">★</b> at the end of the week wins.</p>`,n:"Same crews as the last lesson. Only press Reset if you want a new competition. If the screen looks dim in the classroom, press L for the light version (it stays on until you press L again)."},
+
+/* PART 1 · BACKGROUND (about 15 min) */
+{part:1,k:"Part 1 · Background",h:`<div class="badge b on">PART 1 / 4</div><h1 class="b on">The Moral Logic of <em>Survivor Guilt</em></h1><p class="say b on">Nancy Sherman · nonfiction · students' book pp. 79–84</p><p class="hint b on">Click, Space or → to continue · keys 1–4 jump to each part · B shows the scoreboard · N shows your notes</p>`,n:"Tue 15 Dec, 8:30. Part 1 (about 13 min): aims, hook and background. If students prepared the text at home, ask 2 quick questions here and give stars."},
+{k:"Part 1 · Today's aims",h:`<h2 class="b on">By the end of the lesson, <em>I can</em>…</h2><ul class="list">${OBJ.map((o,i)=>`<li class="b"><b>${i+1}</b>${o}</li>`).join("")}</ul><p class="say b">Unit question: <i>What does it take to survive?</i></p>`,n:"1 min. Read the three aims aloud. You come back to them on the self-check screen at the end."},
+{k:"Part 1 · Hook",h:`<h2 class="b on">He blamed himself for <em>40 years</em>.</h2><p class="say b">The narrator of “The Seventh Man” did not run to save K. from the wave. He felt guilty for the rest of his life.</p><p class="ask b">Was that guilt fair?</p>${tally("hook",["Fair","Not fair"])}<p class="say b">Each side: give 2 reasons.</p>${AW}`,n:"5 min. Hands up, count with +. Ask two students from each side for a reason. ★ for a clear reason with a detail from the story."},
+{k:"Part 1 · A smaller story",h:`<h2 class="b on">A smaller <em>story</em></h2><p class="say b">You and your best friend are late. You run and catch the school bus. He misses it and gets in trouble.</p><p class="say b">You did nothing wrong.</p><p class="ask b">Do you still feel bad?</p>${tally("bus",["Yes","No"])}<p class="say b">That bad feeling (you are fine and your friend is not) is a small taste of <b style="color:var(--acc)">survivor guilt</b>.</p>`,n:"1–2 min. Quick show of hands, then move on."},
+{k:"Part 1 · Background",h:`<h2 class="b on">What is <em>survivor guilt</em>?</h2><p class="ans b">Guilt you feel because you survived and someone else did not, even when you did nothing wrong.</p><ul class="list"><li class="b"><b>Who?</b>Soldiers who come home when a friend died</li><li class="b"><b>Who?</b>People who survive an accident, a fire or a flood</li><li class="b"><b>Who?</b>Survivors of earthquakes and tsunamis</li></ul><p class="ask b">Why would someone feel guilty for staying alive?</p>`,n:"Collect 2–3 answers. Don't correct them yet: the essay answers this question."},
+{k:"Part 1 · The writer",h:`<h2 class="b on" style="max-width:none">The writer and her <em>question</em></h2><div class="three"><div class="side panel b"><h3>The writer</h3><p>Nancy Sherman, an American philosopher. She has talked to many soldiers about how they feel after war.</p></div><div class="side panel b"><h3>The text</h3><p>Nonfiction: an editorial. The writer gives her opinion and supports it with evidence.</p></div><div class="side panel b"><h3>Her question</h3><p>Is survivor guilt reasonable, or does it make no sense?</p></div></div><p class="ask b" style="max-width:none">From your reading: what is Sherman's answer?</p>${tally("pred",["Reasonable","Not reasonable"])}${flipS("Show her answer","<b>Reasonable.</b> The guilt makes sense: it shows how much soldiers love and feel responsible for each other.")}${AW}`,n:"Philosopher = a person who studies big questions about right and wrong. This vote checks their preparation: crews vote, then tap Show her answer. ★ for each crew that said Reasonable."},
+
+/* PART 2 · CONCEPT VOCABULARY (about 12 min) */
+{part:2,k:"Part 2 · Concept vocabulary",h:`<div class="badge b on">PART 2 / 4</div><h1 class="b on">Six words about <em>caring</em></h1><div class="chips b on">${WORDS.map(w=>`<span>${w}</span>`).join("")}</div><p class="say b">You will meet each word in a sentence. Use the other words in the sentence as clues to work out what it means.</p>`,n:"Part 2 (about 12 min). Two crew games: Word race, then Which word fits."},
+{k:"Part 2 · Word race",race:1,h:`<h2 class="b on" style="max-width:none;margin-bottom:1.2vh">Word <em>race</em></h2><p class="say b on" style="max-width:none;font-size:clamp(17px,1.6vw,25px);margin-bottom:1.4vh">Crews write what the word means. <b style="color:#fde047">★</b> right meaning · <b style="color:#fde047">+★</b> name the clue that helped you</p><div class="race panel b on" id="race"><div class="rtop"><span class="rn"></span><span class="dots"></span></div><p class="rs"></p><p class="rm"></p></div><div class="rctl b on">${T(30,"Think").replace('class="timer b"','class="timer"')}<button data-rv>Reveal</button><button data-rnext>Next word ▸</button></div>${AW}`,n:"About 8 min. For each word: press Start (30 s), crews write the meaning on paper and hold it up when the timer ends. Press Reveal: the meaning shows and the clue words light up. ★ for each crew with the right meaning, +★ if they can say which clue helped. Next word resets the timer."},
+{k:"Part 2 · Crew challenge",h:`<h2 class="b on">Which word <em>fits</em>?</h2><p class="say b">Crews race: write the word for each card. The first crew to finish with all 6 right wins a bonus <b style="color:#fde047">★</b>.</p><div class="grid2">
+${flip("1. Mum asked Ali to look after his little sister at the park.","entrusted")}${flip("2. Sara lied to her friend. That night, a voice inside her said it was wrong.","conscience")}${flip("3. Omar broke the window, and the camera showed it all.","culpability")}${flip("4. Years later, Ahmed still regrets the cruel words he said.","remorse")}${flip("5. Mona cried with her friend. She could feel her pain.","empathic")}${flip("6. Caring for his sick father every day was hard for the young man.","burden")}</div>${T(120,"Crew time")}${AW}`,n:"2 min. Crews write 1–6 on paper and shout “Done!” when they finish. Reveal one by one. ★ for every crew with 5 or 6 right, +★ for the first crew that finished with all 6 right."},
+
+/* PART 3 · FIRST READ (about 25 min) */
+{part:3,k:"Part 3 · First read",h:`<div class="badge b on">PART 3 / 4</div><h1 class="b on">First <em>read</em></h1><ul class="list"><li class="b"><b>Notice</b>who, what, where and when</li><li class="b"><b>Annotate</b>mark the details you think are important</li><li class="b"><b>Connect</b>link ideas to other texts and your own life</li><li class="b"><b>Respond</b>write a short summary</li></ul>`,n:"Part 3 (about 25 min). This is the book's First Read guide."},
+{k:"Part 3 · Jigsaw",h:`<h2 class="b on" style="font-size:clamp(28px,3.4vw,54px);margin-bottom:1.4vh;max-width:none">Each crew reads <em>one part</em>.</h2><div class="jig b on" id="jig"></div><div class="b" style="display:flex;flex-wrap:wrap;align-items:center;gap:0 2vw">${T(480,"Reading").replace('class="timer b"','class="timer"')}<p class="say" style="font-size:clamp(17px,1.6vw,25px);margin:0;max-width:none">Answer the 2 questions · circle the concept words · choose one speaker</p></div>`,n:"8 min. Crews read only their part. Give part B (the most abstract) to your strongest crew and part C (a clear story) to a crew that needs more support. Parts go to crews in screen-1 order (first crew A, second crew B, and so on). Check where each part starts and ends in the book before class; the page split comes from a scan."},
+{k:"Part 3 · Teach the class",h:`<h2 class="b on">Teach the <em>class</em>.</h2><p class="say b">Parts A, B, C, D in order. One speaker, 1 minute. Everyone else: one note per part.</p>${T(60,"Speaker")}<div class="grid2" data-one style="grid-template-columns:1fr;max-width:1050px">
+${flipS("A · Check","Pulaski saved Capt. Bonenberger's life twice in one day. Later, back home, Pulaski died, and Bonenberger was not there to help him. <b>Subjective</b> guilt: you feel guilty but did nothing wrong. <b>Objective</b> guilt: you really did wrong, or could have stopped the harm.")}
+${flipS("B · Check","Officers feel the soldiers were <b>entrusted</b> to them, almost like their own children: it is duty and love. Sherman says “agent-regret” sounds too flat, like regretting bad weather; soldiers feel real, deep guilt.")}
+${flipS("C · Check","A faulty battery made the gun on an army vehicle fire by accident, and it killed Private Mayek. Prior was cleared by the investigation but still feels guilty. He wrote to Mayek's mother; she wrote back like a mother to her son.")}
+${flipS("D · Check","The guilt is “fitting” because it shows something true about a soldier's world: soldiers depend on each other and care deeply. In the end they need <b>self-forgiveness</b> and <b>self-empathy</b>.")}</div>${AW}`,n:"Reset the timer for each speaker. After each report, tap that part's Check. ★ for a clear, correct report."},
+{k:"Part 3 · Crew quiz",h:`<h2 class="b on">What do you <em>remember</em>?</h2>
+${mcq("Who saved Capt. Bonenberger's life twice in one day?",["Pulaski","Prior","Mayek"],0)}
+${mcq("Subjective guilt means you…",["feel guilty, but did nothing wrong","really did something wrong","feel no guilt at all"],0)}
+${mcq("What caused the accident that killed Private Mayek?",["an enemy attack","a faulty battery","an order from Prior"],1)}
+${mcq("Sherman thinks “agent-regret” is…",["the perfect word for it","too flat for what soldiers feel","a kind of medicine"],1)}${AW}`,n:"Crews vote with fingers (1, 2, 3), then tap. ★ for each crew that was right."},
+
+/* PART 4 · MAIN IDEA (about 8 min) */
+{part:4,k:"Part 4 · Main idea",h:`<div class="badge b on">PART 4 / 4</div><h2 class="b on">The essay in <em>one sentence</em></h2><p class="say b">Each crew writes the main idea in one sentence.</p><p class="ask b">Start with: <i>Sherman argues that survivor guilt…</i></p>${T(180,"Writing")}${flipS("Show a model sentence","Sherman argues that survivor guilt makes sense, because it shows how much soldiers love and feel responsible for each other, even when they did nothing wrong.")}${AW}`,n:"Each crew reads its sentence aloud. Best sentence wins ★★ (tap twice). Show the model only after all crews have read."},
+{k:"Part 4 · Your opinion",h:`<h2 class="b on">Do <em>you</em> agree with Sherman?</h2><p class="say b">Sherman says survivor guilt is reasonable. What do you think?</p>${tally("after",["I agree","I disagree"])}<p class="ask b">Give one reason: <i>I agree / disagree because…</i></p>${PICK}${AW}`,n:"Hands up, count with +. Pick 2–3 students for a reason, one from each side if you can. ★ for a reason with a detail from the essay."},
+{k:"Part 4 · Self-check",h:`<h2 class="b on">How did it <em>go</em>?</h2><p class="say b" style="max-width:none;font-size:clamp(18px,1.8vw,28px)"><b style="color:var(--ok)">Thumb up</b> = I can · <b style="color:#fbbf24">sideways</b> = nearly · <b style="color:var(--bad)">down</b> = not yet</p><ul class="list" style="font-size:clamp(17px,1.7vw,27px)">${OBJ.map((o,i)=>`<li class="b"><b>${i+1}</b>I can ${o}</li>`).join("")}</ul>${tally("self",["👍 I can","👌 nearly","👎 not yet"])}<p class="ask b">Exit question: Why can a person feel guilty when they did nothing wrong?</p>${PICK}`,n:"3 min. Read each aim; students show thumbs. Count the last aim with +. Pick 2 students for the exit question: listen for 'love', 'responsibility', 'caring for others'."},
+{k:"Part 4 · Homework",h:`<h2 class="b on">Homework for <em>next lesson</em></h2><p class="say b">Write one sentence for each concept word.</p><div class="chips b">${WORDS.map(w=>`<span>${w}</span>`).join("")}</div><p class="say b">Next lesson, your crew reads them with the word missing. The other crews guess.</p>`,n:"These sentences are used in the fill-in puzzles (the language lesson)."},
+
+{part:5,k:"Scores",final:1,h:`<h1 class="b on">Today's <em>stars</em></h1><div class="podium b on" id="podium"></div><p class="say b on" id="winner"></p>`,n:"The stars carry on through the week. Don't press Reset."}];
+let p=0;S.forEach(s=>{if(s.part!==undefined)p=s.part;s.pt=p});
+
+/* ---------- presenter ---------- */
+let si=0,base=0;const sceneEl=$("scene"),tallies={};
+const builds=()=>[...sceneEl.querySelectorAll(".b")];
+const step=()=>builds().filter(b=>b.classList.contains("on")).length-base;
+function show(){const s=S[si];sceneEl.innerHTML=`<div class="kick">${s.k}</div>`+s.h;
+ sceneEl.querySelectorAll(".tally[data-t]").forEach(t=>{const k=t.dataset.t;tallies[k]=tallies[k]||Array(t.querySelectorAll(".t").length).fill(0);t.querySelectorAll(".t").forEach((c,i)=>c.querySelector("b").textContent=tallies[k][i])});
+ fillDynamic();raceDraw();$("note").innerHTML=`<b>Teacher:</b> ${s.n}`;setPart(s.pt);drawScore();setupScreen();finalScreen()}
+function apply(){const s=S[si];$("where").textContent=`${si+1} / ${S.length} · ${s.k}`;$("prog").style.width=((si+step()/Math.max(1,builds().length-base))/S.length*100)+"%";
+ const last=builds().filter(b=>b.classList.contains("on")).pop();if(last&&last.getBoundingClientRect().bottom>sceneEl.getBoundingClientRect().bottom)last.scrollIntoView({block:"end",behavior:"smooth"})}
+function render(toEnd){tmStop();show();base=builds().filter(b=>b.classList.contains("on")).length;if(toEnd)builds().forEach(b=>b.classList.add("on"));apply();sceneEl.scrollTop=toEnd?sceneEl.scrollHeight:0}
+function next(){const nx=builds().find(b=>!b.classList.contains("on"));if(nx){nx.classList.add("on");apply();return}if(si<S.length-1){si++;render()}}
+function prev(){const on=builds().filter(b=>b.classList.contains("on"));if(on.length>base){on.pop().classList.remove("on");apply();return}if(si>0){si--;render(true)}}
+function jumpPart(n){const i=S.findIndex(x=>x.part===n);if(i>=0){si=i;render()}}
+
+/* ---------- widgets ---------- */
+let used=new Set(),tmI=null;
+function tmStop(){clearInterval(tmI);tmI=null}
+let raceI=0;
+function raceDraw(){const r=sceneEl.querySelector("#race");if(!r)return;const [w,txt,m]=RACE[raceI];r.classList.remove("shown");
+ r.querySelector(".rn").textContent=`Word ${raceI+1} of ${RACE.length}`;r.querySelector(".dots").innerHTML=RACE.map((_,i)=>`<i class="${i<=raceI?"on":""}"></i>`).join("");
+ r.querySelector(".rs").innerHTML=txt.replace("<w>",`<mark>${w}</mark>`).replace(/\[\[(.+?)\]\]/g,'<span class="cl">$1</span>');r.querySelector(".rm").innerHTML=`<b>${w}</b> = ${m}`;
+ const tb=sceneEl.querySelector(".rctl .timer");if(tb){tmStop();tb.classList.remove("done");tb.dataset.left=tb.dataset.sec;tb.dataset.run="0";tb.querySelector("b").textContent="0:30";tb.querySelector("[data-tm=go]").textContent="Start"}}
+function widget(b){const d=b.dataset;
+ if(d.rv!==undefined){sceneEl.querySelector("#race").classList.add("shown");tmStop();sound.ding();return}
+ if(d.rnext!==undefined){raceI=(raceI+1)%RACE.length;raceDraw();return}
+ if(d.aw!==undefined){give(+d.aw,1,b);return}
+ if(d.nt){crew.n=+d.nt;saveCrew();drawScore();setupScreen();fillDynamic();return}
+ if(d.reset!==undefined){crew.sc=[0,0,0,0];saveCrew();drawScore();b.textContent="Stars reset ✓";return}
+ if(b.classList.contains("fb")){const one=b.closest("[data-one]");if(one)one.querySelectorAll(".flip.open").forEach(x=>{if(x!==b.parentElement)x.classList.remove("open")});b.parentElement.classList.toggle("open");if(one)b.parentElement.scrollIntoView({block:"nearest",behavior:"smooth"});if(b.parentElement.classList.contains("open"))sound.ding();return}
+ if(d.mc!==undefined){const box=b.closest(".opts");box.querySelectorAll("button").forEach(x=>x.classList.toggle("right",x.dataset.mc===d.ans));if(d.mc!==d.ans){b.classList.add("wrong");sound.buzz()}else sound.ding();return}
+ if(d.pick!==undefined){const box=b.closest(".picker"),N=Math.max(2,Math.min(60,+box.querySelector("input").value||25)),out=box.querySelector(".pk");if(used.size>=N)used.clear();let k=0;const it=setInterval(()=>{out.textContent=1+Math.floor(Math.random()*N);sound.tick();if(++k>14){clearInterval(it);let v;do{v=1+Math.floor(Math.random()*N)}while(used.has(v));used.add(v);out.textContent=v;sound.ding()}},60);return}
+ if(d.tm){const box=b.closest(".timer"),out=box.querySelector("b"),tot=+box.dataset.sec,fmt=v=>`${Math.floor(v/60)}:${String(v%60).padStart(2,"0")}`;tmStop();box.classList.remove("done");
+  if(d.tm==="re"){out.textContent=fmt(tot);box.dataset.left=tot;box.dataset.run="0";box.querySelector("[data-tm=go]").textContent="Start";return}
+  let left=+(box.dataset.left||tot);if(box.dataset.run==="1"){box.dataset.run="0";b.textContent="Start";return}
+  box.dataset.run="1";b.textContent="Pause";tmI=setInterval(()=>{left--;box.dataset.left=left;out.textContent=fmt(Math.max(0,left));if(left<=0){tmStop();box.dataset.run="0";b.textContent="Start";box.classList.add("done");sound.alarm()}},1000);return}
+ if(d.d){const t=b.closest(".tally");if(!t)return;const c=[...t.querySelectorAll(".t")].indexOf(b.closest(".t")),k=t.dataset.t;tallies[k][c]=Math.max(0,tallies[k][c]+ +d.d);b.closest(".t").querySelector("b").textContent=tallies[k][c];return}
+}
+
+/* ---------- crews (shared with Language Missions) ---------- */
+const CREW_COL=["#a78bfa","#22d3ee","#fbbf24","#f472b6"];
+let crew={n:2,names:["Comets","Rockets","Meteors","Nebulas"],sc:[0,0,0,0]};
+try{const v=JSON.parse(localStorage.getItem("lm-crews")||"null");if(v&&v.names&&v.sc)crew=v}catch(e){}
+function saveCrew(){try{localStorage.setItem("lm-crews",JSON.stringify(crew))}catch(e){}}
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+function drawScore(bump){const max=Math.max(...crew.sc.slice(0,crew.n));
+ $("score").innerHTML=crew.names.slice(0,crew.n).map((nm,i)=>`<div class="crew ${crew.sc[i]===max&&max>0?"lead":""} ${bump===i?"bump":""}" data-ci="${i}"><i style="background:${CREW_COL[i]}"></i>${esc(nm)} <b>${crew.sc[i]}★</b><button data-cs="${i}" data-cd="-1" aria-label="minus">−</button><button data-cs="${i}" data-cd="1" aria-label="plus">+</button></div>`).join("");
+ if(bump!==undefined)setTimeout(()=>{const c=document.querySelector(`.crew[data-ci="${bump}"]`);c&&c.classList.remove("bump")},260);
+ sceneEl.querySelectorAll(".award").forEach(a=>a.innerHTML=`<span>Award ★</span>`+crew.names.slice(0,crew.n).map((nm,i)=>`<button data-aw="${i}"><i style="background:${CREW_COL[i]}"></i>${esc(nm)}</button>`).join(""));
+ if($("big").classList.contains("on"))drawBig()}
+function give(i,d,from){crew.sc[i]=Math.max(0,crew.sc[i]+d);saveCrew();
+ if(d>0&&from){const r=from.getBoundingClientRect(),c=document.querySelector(`.crew[data-ci="${i}"]`),cr=c?c.getBoundingClientRect():{left:innerWidth-80,top:20,width:0,height:0};
+  const f=document.createElement("div");f.className="fly";f.textContent="★";f.style.left=(r.left+r.width/2-17)+"px";f.style.top=(r.top-10)+"px";document.body.append(f);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{f.style.left=(cr.left+cr.width-60)+"px";f.style.top=(cr.top)+"px";f.style.transform="scale(.6) rotate(360deg)"}));
+  setTimeout(()=>{f.remove();drawScore(i);sound.ding()},820)}else drawScore(d>0?i:undefined)}
+function drawBig(){const max=Math.max(1,...crew.sc.slice(0,crew.n));$("bigIn").innerHTML=`<h2 style="margin:0">Scoreboard</h2>`+crew.names.slice(0,crew.n).map((nm,i)=>`<div class="r"><span>${esc(nm)}</span><div class="track"><span style="width:${crew.sc[i]/max*100}%;background:${CREW_COL[i]}"></span></div><span style="color:#fde047">${crew.sc[i]}★</span></div>`).join("")+`<p class="hint">Press B or click to close</p>`}
+function toggleBig(){const b=$("big");b.classList.toggle("on");if(b.classList.contains("on"))drawBig()}
+$("big").onclick=()=>toggleBig();$("scBtn").onclick=e=>{e.stopPropagation();toggleBig()};
+$("score").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;e.stopPropagation();give(+b.dataset.cs,+b.dataset.cd)});
+function setupScreen(){const box=sceneEl.querySelector("#nTeams");if(!box)return;box.querySelectorAll("button").forEach(b=>b.classList.toggle("on",+b.dataset.nt===crew.n));
+ sceneEl.querySelector("#names").innerHTML=crew.names.slice(0,crew.n).map((nm,i)=>`<label><i style="width:.8em;height:.8em;border-radius:50%;background:${CREW_COL[i]}"></i><input data-nm="${i}" value="${esc(nm)}" maxlength="18" aria-label="Team ${i+1} name"></label>`).join("");
+ sceneEl.querySelectorAll("[data-nm]").forEach(inp=>{inp.onkeydown=e=>{if(e.key==="Enter")inp.blur()};inp.oninput=()=>{crew.names[+inp.dataset.nm]=inp.value.trim()||"Team "+(+inp.dataset.nm+1);saveCrew();drawScore()}})}
+function finalScreen(){const pod=sceneEl.querySelector("#podium");if(!pod)return;const order=crew.names.slice(0,crew.n).map((nm,i)=>({nm,i,sc:crew.sc[i]})).sort((a,b)=>b.sc-a.sc);const max=Math.max(1,order[0].sc);
+ const seq=order.length>=3?[order[1],order[0],order[2],...order.slice(3)]:order;
+ pod.innerHTML=seq.map(o=>`<div class="pod"><span class="cr">${o===order[0]&&o.sc?"🏆":""}</span><span class="nm">${esc(o.nm)}</span><div class="bar2" data-h="${Math.max(16,o.sc/max*74)}" style="background:${CREW_COL[o.i]}">${o.sc}★</div></div>`).join("");
+ setTimeout(()=>pod.querySelectorAll(".bar2").forEach(b=>b.style.height=b.dataset.h+"%"),120);
+ const top=order.filter(o=>o.sc===order[0].sc);sceneEl.querySelector("#winner").innerHTML=order[0].sc?`In the lead: <b style="color:#fde047">${top.map(o=>esc(o.nm)).join(" & ")}</b> with ${order[0].sc} stars.`:"No stars yet.";
+ if(order[0].sc){release(16,.55);burst=1;sound.alarm()}}
+/* which crew reads which part */
+function jigMap(n){return n>=4?[[0],[1],[2],[3]]:n===3?[[0],[1],[2,3]]:[[0,1],[2,3]]}
+function fillDynamic(){const jg=sceneEl.querySelector("#jig");
+ if(jg){const m=jigMap(crew.n),owner=[];m.forEach((ps,ci)=>ps.forEach(pi=>owner[pi]=ci));
+  jg.innerHTML=PARTS.map((P,i)=>`<div class="card panel"><div class="top"><span class="lt">${P.l}</span><h3>${P.h}</h3><span class="pg">${P.pg}</span></div><ol>${P.q.map(q=>`<li>${q}</li>`).join("")}</ol><div class="who"><span style="background:${CREW_COL[owner[i]]}">${esc(crew.names[owner[i]])}</span></div></div>`).join("")}
+ const pre=sceneEl.querySelector("#pre");if(pre){const v=tallies.pred||[0,0];pre.innerHTML=["Reasonable","Not reasonable"].map((l,i)=>`<div class="t ro">${l} <b>${v[i]}</b></div>`).join("")}}
+
+/* ---------- input ---------- */
+addEventListener("keydown",e=>{if(e.target.matches("input"))return;const k=e.key;
+ if(["ArrowRight"," ","PageDown","Enter"].includes(k)){e.preventDefault();next()}
+ else if(["ArrowLeft","PageUp","Backspace"].includes(k)){e.preventDefault();prev()}
+ else if(k==="n"||k==="N")toggleNotes();else if(k==="s"||k==="S")toggleSound();else if(k==="f"||k==="F")fs();else if("1234".includes(k)&&k.length===1)jumpPart(+k);else if(k==="b"||k==="B")toggleBig();else if(k==="l"||k==="L")toggleLight();wake()});
+document.addEventListener("click",e=>{const b=e.target.closest("button");if(b){if(sceneEl.contains(b))widget(b);return}if(e.target.closest("input,.picker,.names,.score,.note,.race,.rctl"))return;next()});
+$("fwd").onclick=e=>{e.stopPropagation();next()};$("back").onclick=e=>{e.stopPropagation();prev()};
+document.querySelectorAll(".bar [data-part]").forEach(b=>b.onclick=e=>{e.stopPropagation();jumpPart(+b.dataset.part)});
+function toggleNotes(){const on=document.body.classList.toggle("notes");$("nBtn").setAttribute("aria-pressed",on)}
+$("nBtn").onclick=e=>{e.stopPropagation();toggleNotes()};
+function fs(){try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()}catch(err){}}
+$("fBtn").onclick=e=>{e.stopPropagation();fs()};
+function applyLight(){document.body.classList.toggle("light",light);$("lBtn").setAttribute("aria-pressed",light);if(curPart>=0)document.documentElement.style.setProperty("--acc",accFor(curPart))}
+function toggleLight(){light=!light;try{localStorage.setItem("sg-light",light?"1":"0")}catch(e){}applyLight()}
+$("lBtn").onclick=e=>{e.stopPropagation();toggleLight()};
+let idleT;function wake(){document.body.classList.remove("idle");clearTimeout(idleT);idleT=setTimeout(()=>document.body.classList.add("idle"),3500)}
+addEventListener("mousemove",wake);
+let tx=null;addEventListener("touchstart",e=>{tx=e.touches[0].clientX},{passive:true});
+addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches[0].clientX-tx;tx=null;if(dx>60)prev();else if(dx<-60)next()},{passive:true});
+
+/* ---------- night and lanterns ---------- */
+const cv=$("sky"),cx=cv.getContext("2d");let W=0,H=0;
+function size(){const d=Math.min(2,devicePixelRatio||1);W=innerWidth;H=innerHeight;cv.width=W*d;cv.height=H*d;cx.setTransform(d,0,0,d,0,0)}addEventListener("resize",size);size();
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const mix=(a,b,k)=>a.map((v,i)=>v+(b[i]-v)*k),rgba=(c,a)=>`rgba(${c[0]|0},${c[1]|0},${c[2]|0},${a})`;
+/* per part: horizon glow, lantern tint, moon position */
+const THEMES={0:{hz:"#3b2a55",ln:"#fcd34d",mx:.8,my:.22},1:{hz:"#4a2a3a",ln:"#fb923c",mx:.78,my:.2},2:{hz:"#4a2348",ln:"#f9a8d4",mx:.84,my:.26},3:{hz:"#173a45",ln:"#fcd34d",mx:.74,my:.18},4:{hz:"#4a3a22",ln:"#fde68a",mx:.82,my:.24},5:{hz:"#4a3a22",ln:"#fde047",mx:.8,my:.2}};
+const col={hz:hex("#3b2a55"),ln:hex("#fcd34d")},tcol={...col};let mx=.8,my=.22,tmx=.8,tmy=.22,curPart=-1;
+const HZ=.8;const mc=document.createElement("canvas");let mcR=0;
+function moonImg(R){const r=Math.round(R);if(r===mcR)return;mcR=r;const d=2;mc.width=mc.height=(r*2+4)*d;const m=mc.getContext("2d");m.scale(d,d);const c=r+2;
+ m.fillStyle="#f6ead2";m.beginPath();m.arc(c,c,r,0,7);m.fill();m.globalCompositeOperation="destination-out";m.beginPath();m.arc(c+r*.42,c-r*.18,r*.92,0,7);m.fill()}
+function setPart(n){if(n===curPart)return;const first=curPart<0;curPart=n;const t=THEMES[n];tcol.hz=hex(t.hz);tcol.ln=hex(t.ln);tmx=t.mx;tmy=t.my;
+ document.documentElement.style.setProperty("--acc",accFor(n));document.querySelectorAll(".bar [data-part]").forEach(b=>b.classList.toggle("cur",+b.dataset.part===n));if(!first){release(6,.78);sound.whoosh()}}
+const rnd=Math.random,reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+const starsN=Array.from({length:140},()=>({x:rnd(),y:rnd()*HZ*.95,r:.4+rnd()*1.1,tw:rnd()*6}));
+function lantern(y,x0){const s=.35+rnd()*.85;return{x:x0===undefined?rnd():x0+(rnd()-.5)*.55,y:y===undefined?.15+rnd()*.7:y,s,v:.006+s*.012,ph:rnd()*6,w:.8+rnd()*.4,extra:x0!==undefined}}
+let lans=Array.from({length:30},()=>lantern());
+function release(n,x0){for(let i=0;i<n;i++)lans.push(lantern(HZ+.02+rnd()*.12,x0));lans.sort((a,b)=>a.s-b.s)}
+lans.sort((a,b)=>a.s-b.s);
+/* hills: two layers of soft bumps */
+const hills=[0,1].map(l=>Array.from({length:7},()=>({f:1+rnd()*4,a:rnd()*.03+.01,p:rnd()*6})));
+function hillY(l,x){return HZ-(l?.035:.065)-hills[l].reduce((s,h)=>s+Math.sin(x*h.f*3+h.p)*h.a,0)}
+let burst=0;const bst=Array.from({length:80},()=>({a:rnd()*6.28,v:.2+rnd()*.9,r:2+rnd()*4}));let t=0,last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ for(const k in col)col[k]=mix(col[k],tcol[k],Math.min(1,dt*1.2));mx+=(tmx-mx)*Math.min(1,dt);my+=(tmy-my)*Math.min(1,dt);
+ const hz=HZ*H;
+ let g=cx.createLinearGradient(0,0,0,hz);if(light){g.addColorStop(0,"#fbf3e4");g.addColorStop(.6,"#f8e6cc");g.addColorStop(1,rgba(mix(col.hz,[248,214,176],.82),1))}else{g.addColorStop(0,"#05061a");g.addColorStop(.6,"#0c0d2a");g.addColorStop(1,rgba(col.hz,1))}cx.fillStyle=g;cx.fillRect(0,0,W,hz+1);
+ if(!light)starsN.forEach(s=>{const a=.25+.35*(.5+.5*Math.sin(t*1.5+s.tw));cx.fillStyle=`rgba(255,248,235,${a*(1-s.y/HZ*.8)})`;cx.beginPath();cx.arc(s.x*W,s.y*H,s.r,0,7);cx.fill()});
+ /* moon */
+ const MX=mx*W,MY=my*H,MR=Math.min(W,H)*.055;g=cx.createRadialGradient(MX,MY,MR*.6,MX,MY,MR*5);g.addColorStop(0,"rgba(255,240,215,.18)");g.addColorStop(1,"rgba(255,240,215,0)");cx.fillStyle=g;cx.fillRect(0,0,W,hz);
+ if(!light)moonImg(MR),cx.drawImage(mc,MX-MR-2,MY-MR-2,MR*2+4,MR*2+4);
+ /* hills */
+ [0,1].forEach(l=>{cx.fillStyle=light?(l?"#e2bf98":"#ecd2b2"):(l?"#0a0a1c":"#121233");cx.beginPath();cx.moveTo(0,hz);for(let x=0;x<=W;x+=12)cx.lineTo(x,hillY(l,x/W)*H);cx.lineTo(W,hz);cx.fill()});
+ /* water */
+ g=cx.createLinearGradient(0,hz,0,H);if(light){g.addColorStop(0,"#f1dcc0");g.addColorStop(1,"#f8ecd9")}else{g.addColorStop(0,rgba(mix(col.hz,[6,6,20],.55),1));g.addColorStop(1,"#04040e")}cx.fillStyle=g;cx.fillRect(0,hz,W,H-hz);
+ cx.fillStyle="rgba(255,240,215,.07)";for(let i=0;i<9;i++){const y=hz+(i+1)*(H-hz)/10,w=MR*(1.4+i*.5)*(1+.15*Math.sin(t*1.3+i));cx.fillRect(MX-w/2,y,w,2)}
+ /* lanterns */
+ const sp=reduce?.25:1,L0=Math.min(W,H)/42;
+ lans.forEach(o=>{o.y-=o.v*dt*sp;const X=(o.x+Math.sin(t*.35+o.ph)*.008)*W,Y=o.y*H,sz=L0*o.s,fl=.85+.15*Math.sin(t*7+o.ph*3)+.05*Math.sin(t*13+o.ph);
+  const fade=Math.min(1,.3+o.x*1.2)*Math.min(1,Math.max(0,(o.y-.02)/.18))*Math.min(1,Math.max(0,(HZ+.16-o.y)/.06));if(fade<=0)return;
+  /* reflection */
+  let gg=cx.createRadialGradient(X,Y,0,X,Y,sz*3.4);gg.addColorStop(0,rgba(col.ln,.32*fl*fade));gg.addColorStop(1,rgba(col.ln,0));cx.fillStyle=gg;cx.fillRect(X-sz*3.4,Y-sz*3.4,sz*6.8,sz*6.8);
+  const tw=sz*.62*o.w,bw=sz*.42*o.w,h=sz*1.15;cx.beginPath();cx.moveTo(X-tw,Y-h);cx.lineTo(X+tw,Y-h);cx.quadraticCurveTo(X+tw*1.05,Y,X+bw,Y+h*.55);cx.lineTo(X-bw,Y+h*.55);cx.quadraticCurveTo(X-tw*1.05,Y,X-tw,Y-h);
+  gg=cx.createLinearGradient(0,Y-h,0,Y+h*.55);gg.addColorStop(0,rgba(mix(col.ln,[255,250,235],.55),.95*fade));gg.addColorStop(1,rgba(mix(col.ln,[200,70,20],.35),.95*fade*fl));cx.fillStyle=gg;cx.fill();
+  cx.fillStyle=`rgba(255,250,230,${.85*fade*fl})`;cx.beginPath();cx.ellipse(X,Y+h*.35,bw*.35,h*.14,0,0,7);cx.fill()});
+ lans=lans.filter(o=>{if(o.y>-.05)return true;if(o.extra)return false;Object.assign(o,lantern(HZ+.05+rnd()*.1));return true});
+ if(burst>0){const k=1-burst;bst.forEach(b=>{const d=k*b.v*Math.max(W,H)*.6,x=W*.5+Math.cos(b.a)*d,y=H*.45+Math.sin(b.a)*d+k*k*H*.2;cx.fillStyle=`rgba(253,224,71,${burst})`;cx.font=`${b.r*5}px sans-serif`;cx.fillText("★",x,y)});burst=Math.max(0,burst-dt*.35)}
+ requestAnimationFrame(frame)}
+requestAnimationFrame(frame);
+
+/* ---------- sound ---------- */
+const sound={on:false,ctx:null,hum:null,
+ init(){if(this.ctx)return;try{const c=this.ctx=new (window.AudioContext||window.webkitAudioContext)();const g=c.createGain();g.gain.value=0;g.connect(c.destination);
+  [110,164.8,220,277.2].forEach((f,i)=>{const o=c.createOscillator();o.type="sine";o.frequency.value=f;const og=c.createGain();og.gain.value=[.45,.25,.15,.08][i];o.connect(og).connect(g);o.start()});this.hum=g}catch(e){this.ctx=null}},
+ tone(f,d,v,type="sine",f2){if(!this.on||!this.ctx)return;try{const c=this.ctx,o=c.createOscillator(),g=c.createGain(),n=c.currentTime;o.type=type;o.frequency.setValueAtTime(f,n);if(f2)o.frequency.exponentialRampToValueAtTime(f2,n+d);g.gain.setValueAtTime(v,n);g.gain.exponentialRampToValueAtTime(.0001,n+d);o.connect(g).connect(c.destination);o.start();o.stop(n+d)}catch(e){}},
+ ding(){this.tone(660,.35,.16);setTimeout(()=>this.tone(990,.4,.1),80)},buzz(){this.tone(150,.25,.13,"triangle")},tick(){this.tone(1800,.03,.04,"square")},
+ alarm(){[0,220,440].forEach(d=>setTimeout(()=>this.tone(587,.3,.18,"triangle"),d))},whoosh(){this.tone(300,1.2,.06,"sine",900)}};
+function toggleSound(){sound.on=!sound.on;$("sBtn").setAttribute("aria-pressed",sound.on);if(sound.on){sound.init();if(sound.ctx){sound.ctx.resume();sound.hum.gain.setTargetAtTime(.035,sound.ctx.currentTime,1)}}else if(sound.ctx)sound.hum.gain.setTargetAtTime(0,sound.ctx.currentTime,.3)}
+$("sBtn").onclick=e=>{e.stopPropagation();toggleSound()};
+
+render();applyLight();wake();
+}
+</script>
+</body>
+</html>
