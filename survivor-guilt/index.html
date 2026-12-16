@@ -298,7 +298,7 @@ const rnd=Math.random,reduce=matchMedia("(prefers-reduced-motion:reduce)").match
 const starsN=Array.from({length:140},()=>({x:rnd(),y:rnd()*HZ*.95,r:.4+rnd()*1.1,tw:rnd()*6}));
 function lantern(y,x0){const s=.35+rnd()*.85;return{x:x0===undefined?rnd():x0+(rnd()-.5)*.55,y:y===undefined?.15+rnd()*.7:y,s,v:.006+s*.012,ph:rnd()*6,w:.8+rnd()*.4,extra:x0!==undefined}}
 let lans=Array.from({length:30},()=>lantern());
-function release(n,x0){for(let i=0;i<n;i++)lans.push(lantern(HZ+.02+rnd()*.12,x0));lans.sort((a,b)=>a.s-b.s)}
+function release(n,x0){if(lans.length>56)return;for(let i=0;i<n;i++)lans.push(lantern(HZ+.02+rnd()*.12,x0));lans.sort((a,b)=>a.s-b.s)}
 lans.sort((a,b)=>a.s-b.s);
 /* hills: two layers of soft bumps */
 const hills=[0,1].map(l=>Array.from({length:7},()=>({f:1+rnd()*4,a:rnd()*.03+.01,p:rnd()*6})));
