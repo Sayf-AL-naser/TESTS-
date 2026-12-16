@@ -1,0 +1,563 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Metamorphosis – pp. 73–77</title>
+<style>
+:root{
+  --bg:#1c1814; --panel:#2a241e; --panel2:#352d25; --ink:#f3ead9; --muted:#bfb19a;
+  --accent:#d9a441; --accent2:#7fb3a6; --red:#d0644f; --green:#6fae6a; --line:#4a3f33;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+/* top bar */
+#bar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#14110e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#bar .title{font-weight:700;letter-spacing:.5px;color:var(--accent);margin-right:auto;font-size:18px}
+.team{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.team input{width:90px;background:transparent;border:none;color:var(--ink);font-weight:600;font-size:15px}
+.team .stars{color:var(--accent);font-weight:700;min-width:44px;text-align:center;font-size:17px}
+.team button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;width:28px;height:28px;padding:0}
+/* stage */
+#stage{flex:1;overflow:auto;padding:26px 48px 20px}
+.slide{display:none;max-width:1250px;margin:0 auto;animation:fade .4s}
+.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h1{font-size:54px;margin:.2em 0;font-family:Georgia,serif}
+h2{font-size:38px;margin:.1em 0 .4em;font-family:Georgia,serif;color:var(--accent)}
+.tag{display:inline-block;background:var(--accent2);color:#10201c;font-weight:700;border-radius:20px;padding:4px 14px;font-size:15px;letter-spacing:.5px}
+p,li{font-size:24px;line-height:1.45}
+.muted{color:var(--muted)}
+.big{font-size:30px}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+/* nav */
+#nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;background:#14110e;border-top:1px solid var(--line)}
+#nav button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 22px;font-size:18px}
+#dots{display:flex;gap:6px}
+#dots span{width:11px;height:11px;border-radius:50%;background:var(--line);cursor:pointer}
+#dots span.on{background:var(--accent)}
+.btn{background:var(--accent);color:#1c1814;border:none;border-radius:12px;padding:12px 26px;font-size:22px;font-weight:700}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+/* scenes */
+.scene-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center}
+.scene-svg{width:100%;border-radius:16px;border:1px solid var(--line);background:#2b2520}
+.scene-cap h3{font-size:30px;margin:.2em 0;font-family:Georgia,serif}
+.scene-cap .para{color:var(--accent2);font-weight:700;font-size:18px}
+.scene-cap p{font-size:24px}
+.scene-ctrl{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.scene-ctrl .btn{font-size:18px;padding:10px 16px;white-space:nowrap}
+.scene-ctrl .count{color:var(--muted);font-size:18px;margin-left:8px}
+.think{background:var(--panel2);border-left:5px solid var(--accent);padding:12px 16px;border-radius:8px;font-size:22px;margin-top:10px;display:none}
+.think.show{display:block;animation:fade .4s}
+/* legs animation */
+.leg{transform-box:fill-box;transform-origin:50% 100%;animation:wig .35s infinite alternate ease-in-out}
+.leg:nth-child(2n){animation-delay:.17s}
+.leg:nth-child(3n){animation-duration:.27s}
+.calm .leg{animation-duration:1.4s}
+.leg.leg-d{transform-origin:50% 0%}
+.leg{animation-name:wig2}
+@keyframes wig2{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.ant{transform-box:fill-box;transform-origin:100% 100%;animation:ant 1.6s ease-in-out infinite alternate}
+.ant2{transform-origin:100% 0%;animation-delay:.5s}
+@keyframes ant{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+@keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.rain line{animation:rain .8s linear infinite}
+@keyframes rain{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.rock{animation:rock 1.2s ease-in-out infinite alternate;transform-box:view-box;transform-origin:300px 250px}
+@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.knock{animation:knock .6s ease-in-out infinite alternate}
+@keyframes knock{from{opacity:.25}to{opacity:1}}
+.shake{animation:shake .25s infinite}
+@keyframes shake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,1px)}}
+/* order game */
+.order-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ev{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;font-size:22px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:.2s}
+.ev:hover{border-color:var(--accent)}
+.ev .n{min-width:44px;height:44px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent)}
+.ev.right{border-color:var(--green)}
+.ev.wrong{border-color:var(--red)}
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.flip{perspective:900px;height:190px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--line)}
+.flip .f{background:var(--panel);font-size:24px;font-family:Georgia,serif}
+.flip .f small{display:block;color:var(--muted);font-family:"Segoe UI",sans-serif;font-size:15px;margin-top:8px}
+.flip .b{background:#24372f;transform:rotateY(180deg);font-size:21px}
+.flip .b b{color:var(--accent);font-size:24px;margin-bottom:6px}
+/* votes */
+.vote-q{font-size:30px;font-family:Georgia,serif;margin:.2em 0 .6em}
+.opts{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:52px 1fr 70px 120px;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.opt .letter{width:44px;height:44px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent)}
+.opt .txt{font-size:22px}
+.opt .bar{height:10px;border-radius:6px;background:var(--accent2);width:0;transition:width .3s;grid-column:2/3}
+.opt .num{font-size:26px;font-weight:800;text-align:center}
+.opt .pm{display:flex;gap:6px}
+.opt .pm button{width:52px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:22px}
+.opt.correct{border-color:var(--green);background:#243325}
+.opt.incorrect{opacity:.55}
+.vote-ctrl{display:flex;gap:12px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.feedback{font-size:22px;margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--panel2);display:none}
+.feedback.show{display:block;animation:fade .4s}
+/* tf quick fire */
+.tf{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.tf .s{font-size:23px}
+.tf button{border:none;border-radius:10px;padding:10px 20px;font-size:20px;font-weight:700}
+.tf .t{background:#2f4a33;color:#cfeccb}.tf .f{background:#4e2b25;color:#f2c9bf}
+.tf.ok{border-color:var(--green)}.tf.no{border-color:var(--red)}
+.tf .why{grid-column:1/-1;color:var(--muted);font-size:19px;display:none}
+.tf.ok .why,.tf.no .why{display:block}
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.timer .t{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+.timer button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:17px}
+.timer.done .t{color:var(--red);animation:knock .4s infinite alternate}
+/* word hunt */
+.hunt{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:30px;padding:10px 18px;font-size:21px;cursor:pointer}
+.chip.hit{background:#2f4a33;border-color:var(--green)}
+.chip.miss{background:#4e2b25;border-color:var(--red);text-decoration:line-through}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.plan{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.plan h4{font-size:24px;margin:.1em 0 .4em;color:var(--accent)}
+.plan .res{display:none;margin-top:10px;font-size:20px;padding:10px 12px;border-radius:10px}
+.plan.open .res{display:block;animation:fade .4s}
+.plan .res.bad{background:#4e2b25}.plan .res.meh{background:#4a4024}
+.plan .vb{display:flex;gap:8px;margin-top:10px}
+.plan .vb button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px;font-size:17px}
+.plan .vb .c{font-weight:800}
+/* meter */
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.side h4{font-size:26px;margin:0 0 10px}
+.side ul{margin:0;padding-left:22px}
+.side li{font-size:20px;display:none}
+.side li.show{display:list-item;animation:fade .4s}
+/* misc */
+.center{text-align:center}
+.hint{font-size:17px;color:var(--muted)}
+.ex{font-size:26px;font-family:Georgia,serif;background:var(--panel);border:2px dashed var(--accent);border-radius:16px;padding:22px 26px;margin:14px 0}
+textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:22px;padding:14px;font-family:inherit}
+@media (max-width:900px){.scene-wrap,.meter{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.order-list{grid-template-columns:1fr}#stage{padding:18px}}
+.rooms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.rm{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:200px;cursor:pointer;transition:.2s}
+.rm:hover{border-color:var(--accent)}.rm.mid{cursor:default;background:#2f2a22}.rm.bad{border-color:var(--red)}
+.rm h4{font-size:24px;margin:0 0 12px;color:var(--accent)}.rm .slot{display:flex;flex-wrap:wrap;gap:8px}
+.pc.fixed{background:#3d3226;border:2px solid var(--line);border-radius:30px;padding:10px 18px;font-size:21px}
+.slide{position:relative}
+.reset-slide{position:absolute;top:0;right:0;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:17px}
+.reset-slide:hover{border-color:var(--accent)}
+.mini{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:16px}
+.menu{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.menu .chip{font-size:23px;padding:12px 22px}.menu .tagx{color:var(--accent)}
+</style>
+</head>
+<body>
+
+<div id="bar">
+  <div class="title">The Metamorphosis · pp. 73–77</div>
+  <div id="teams"></div>
+</div>
+
+<div id="stage">
+
+<section class="slide" data-name="Start">
+  <span class="tag">GRADE 10 · UNIT 2 · OUTSIDERS AND OUTCASTS</span>
+  <h1>The Metamorphosis</h1>
+  <p class="big muted" style="margin-top:0">Franz Kafka · Part II · pages 73–77</p>
+  <button class="btn" id="fsBtn" onclick="toggleFS()" style="font-size:24px;padding:14px 30px">Full screen</button>
+  <div class="row" style="margin-top:26px">
+    <div class="card" style="flex:1;min-width:300px">
+      <h2 style="font-size:28px">Today</h2>
+      <p style="margin:0">1. <b>Recap</b> of pages 66–73 (end of Part I)<br>2. <b>Check</b> our prediction<br>3. <b>Read</b> pages 73–77: Gregor's new life</p>
+    </div>
+    <div class="card" style="flex:1;min-width:300px">
+      <h2 style="font-size:28px">Teams</h2>
+      <p style="margin:0 0 10px">Click a team name at the top to rename it. Use <b>+</b> and <b>–</b> to give stars.</p>
+      <div class="row" style="gap:10px">
+        <button class="btn ghost" onclick="setTeams(2)">2 teams</button>
+        <button class="btn ghost" onclick="setTeams(3)">3 teams</button>
+        <button class="btn ghost" onclick="setTeams(4)">4 teams</button>
+        <button class="btn ghost" onclick="resetStars()">Reset stars</button>
+      </div>
+    </div>
+  </div>
+  <p class="hint" style="margin-top:22px">Use the arrow keys ← → or the buttons below to move between slides.</p>
+</section>
+
+<section class="slide" data-name="Recap story">
+  <span class="tag">RECAP · PAGES 66–73</span>
+  <h2>Last lesson: the door opens</h2>
+  <div class="scene-wrap" id="recapScenes"></div>
+</section>
+
+<section class="slide" data-name="True / False">
+  <span class="tag">RECAP QUICK-FIRE · PAGES 66–73</span>
+  <h2>True or False?</h2>
+  <div id="tfList"></div>
+</section>
+
+<section class="slide" data-name="Prediction check">
+  <span class="tag">PREDICTION CHECK</span>
+  <h2>Last lesson we predicted Part II…</h2>
+  <div class="opts" id="predCheck"></div>
+  <div class="vote-ctrl"><button class="btn" id="predBtn" onclick="revealPred()">Reveal what happens</button></div>
+  <div class="feedback" id="predFb"><b>D is right, so far!</b> Only his <b>sister Grete</b> comes in and feeds him (page 75). The parents stay away. B is half right: the family keeps his door <b>locked</b>, but they don't ignore him: they talk about him all the time (page 77). C: no, he is still an insect.</div>
+</section>
+
+<section class="slide" data-name="Vocabulary">
+  <span class="tag">NEW WORDS · PAGES 73–77</span>
+  <h2>Words to know before we read</h2>
+  <p class="muted" style="margin-top:-8px">Read the word and the sentence. Guess the meaning, then flip.</p>
+  <div class="flips" id="vocab"></div>
+</section>
+
+<section class="slide" data-name="Read 73–77">
+  <span class="tag">READ · PAGES 73–77</span>
+  <h2>Gregor's new life</h2>
+  <div class="scene-wrap" id="newScenes"></div>
+</section>
+
+<section class="slide" data-name="Gregor's menu">
+  <span class="tag">PAGES 75–76</span>
+  <h2>Gregor's menu: what does he like now?</h2>
+  <p>Grete brings a whole selection of food on an old newspaper. Click each food <b>once</b> if the class says he <b>likes</b> it, <b>twice</b> if he <b>hates</b> it. Then reveal.</p>
+  <div class="menu" id="menu"></div>
+  <div class="vote-ctrl"><button class="btn" id="menuBtn" onclick="revealMenu()">Reveal the answers</button></div>
+  <div class="feedback" id="menuFb">He loves the <b>cheese</b> (which he called inedible two days ago!), the <b>old vegetables</b> and the <b>sauce</b>. He hates the <b>milk</b>, his old favourite, and the <b>fresh food</b>: he can't stand the smell. <b>What does this show?</b> His body is changing his tastes; he is becoming less human.</div>
+</section>
+
+<section class="slide" data-name="Close read p.74">
+  <span class="tag">CLOSE READ · PARAGRAPH 45 · PAGE 74</span>
+  <h2>Silence and stillness</h2>
+  <p>Find details about <b>silence and stillness</b> (green). Details about <b>movement</b> get marked red. Click each one a team finds.</p>
+  <div class="hunt" id="hunt1"></div>
+  <div class="row" style="margin-top:22px;align-items:flex-start">
+    <div class="card" style="flex:1;min-width:320px">
+      <p style="margin:0"><b style="color:var(--accent)">QUESTION:</b> Why does Kafka include so many details about silence?</p>
+      <div class="think" id="cr1">The family used to be noisy and together: the father read the newspaper aloud every evening. Now nobody speaks. The silence shows that something has broken in the family.</div>
+      <button class="btn ghost" style="margin-top:10px;font-size:18px" onclick="show('cr1')">Show an answer</button>
+    </div>
+    <div class="card" style="flex:1;min-width:320px">
+      <p style="margin:0"><b style="color:var(--accent)">CONCLUDE:</b> How do these details show Gregor's alienation from his family?</p>
+      <div class="think" id="cr2">Gregor watches through a crack in the door, in the dark, while they sit quietly in the light. He is still proud that he gave them this life, but he is outside it now. The only movement is Gregor crawling alone in his room.</div>
+      <button class="btn ghost" style="margin-top:10px;font-size:18px" onclick="show('cr2')">Show an answer</button>
+    </div>
+  </div>
+  <div style="margin-top:16px" data-timer="120"></div>
+</section>
+
+<section class="slide" data-name="Close read p.77">
+  <span class="tag">CLOSE READ · PARAGRAPH 53 · PAGE 77</span>
+  <h2>The servant girl quits</h2>
+  <p>Find details that show <b>how the servant girl behaves</b> when she quits. Click each one. Details that are not about her get crossed out.</p>
+  <div class="hunt" id="hunt2"></div>
+  <div class="row" style="margin-top:22px;align-items:flex-start">
+    <div class="card" style="flex:1;min-width:320px">
+      <p style="margin:0"><b style="color:var(--accent)">QUESTION:</b> Why does Kafka describe her behaviour in such detail?</p>
+      <div class="think" id="cr3">She begs on her knees, cries with thanks and swears a fearful oath. Her extreme fear shows how terrible the situation looks from outside the family.</div>
+      <button class="btn ghost" style="margin-top:10px;font-size:18px" onclick="show('cr3')">Show an answer</button>
+    </div>
+    <div class="card" style="flex:1;min-width:320px">
+      <p style="margin:0"><b style="color:var(--accent)">CONCLUDE:</b> What is the effect of this description?</p>
+      <div class="think" id="cr4">It is almost funny because it is so over the top, but it also shows shame: the family's secret must be hidden from the world. Gregor is now something to be ashamed of.</div>
+      <button class="btn ghost" style="margin-top:10px;font-size:18px" onclick="show('cr4')">Show an answer</button>
+    </div>
+  </div>
+  <div style="margin-top:16px" data-timer="120"></div>
+</section>
+
+<section class="slide" data-name="Grete">
+  <span class="tag">CHARACTER · GRETE · PAGES 75–77</span>
+  <h2>Is Grete kind, scared, or both?</h2>
+  <p class="muted" style="margin-top:-8px">Each card is something Grete does. Teams say "kind" or "scared", then flip.</p>
+  <div class="flips" id="grete"></div>
+  <div class="vote" id="gvote" style="margin-top:20px"></div>
+</section>
+
+<section class="slide" data-name="Predict">
+  <span class="tag">PREDICTION</span>
+  <div class="vote" id="predict"></div>
+  <p class="hint">At the end of page 77, the father opens his old lockbox and explains the family's money. We'll check the class prediction next lesson.</p>
+</section>
+
+<section class="slide" data-name="Exit ticket">
+  <span class="tag">EXIT TICKET + HOMEWORK</span>
+  <h2>Before you leave</h2>
+  <div class="ex">Finish the sentence in your notebook:<br><br>
+  "Grete treats Gregor ________, and I know this because ________."</div>
+  <div data-timer="180"></div>
+  <div class="card" style="margin-top:16px"><p style="margin:0"><b style="color:var(--accent)">HOMEWORK:</b> Read pages 78–82.</p></div>
+  <h2 style="margin-top:26px;font-size:30px">Team stars</h2>
+  <div class="row" id="finalScores"></div>
+</section>
+
+</div>
+
+<div id="nav">
+  <button onclick="go(cur-1)">← Back</button>
+  <div id="dots"></div>
+  <button onclick="go(cur+1)">Next →</button>
+</div>
+
+<script>
+/* ---------- storage (safe) ---------- */
+const store={get(k,d){try{const v=localStorage.getItem('meta151_'+k);return v?JSON.parse(v):d}catch(e){return d}},
+             set(k,v){try{localStorage.setItem('meta151_'+k,JSON.stringify(v))}catch(e){}}};
+
+/* ---------- teams ---------- */
+let teams=store.get('teams',[{n:'Team A',s:0},{n:'Team B',s:0},{n:'Team C',s:0},{n:'Team D',s:0}]);
+function setTeams(k){const names=['Team A','Team B','Team C','Team D'];
+  teams=names.slice(0,k).map((n,i)=>teams[i]||{n,s:0});saveTeams();drawTeams();}
+function saveTeams(){store.set('teams',teams);drawFinal();}
+function drawTeams(){const el=document.getElementById('teams');el.style.display='flex';el.style.gap='10px';el.innerHTML='';
+  teams.forEach((t,i)=>{const d=document.createElement('div');d.className='team';
+    d.innerHTML=`<input value="${t.n}"><button>–</button><span class="stars">★ ${t.s}</span><button>+</button>`;
+    d.querySelector('input').onchange=e=>{t.n=e.target.value;saveTeams()};
+    const b=d.querySelectorAll('button');b[0].onclick=()=>{t.s=Math.max(0,t.s-1);saveTeams();drawTeams()};
+    b[1].onclick=()=>{t.s++;saveTeams();drawTeams()};el.appendChild(d)});drawFinal();}
+function drawFinal(){const el=document.getElementById('finalScores');if(!el)return;
+  const max=Math.max(...teams.map(t=>t.s));
+  el.innerHTML=teams.map(t=>`<div class="card center" style="min-width:180px;${t.s===max&&max>0?'border-color:var(--accent)':''}"><div class="big">${t.n}</div><div style="font-size:44px;color:var(--accent);font-weight:800">★ ${t.s}</div>${t.s===max&&max>0?'<div><b>Winner</b></div>':''}</div>`).join('');}
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('span');d.title=s.dataset.name;d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){if(i<0||i>=slides.length)return;cur=i;slides.forEach((s,j)=>s.classList.toggle('on',j===i));
+  [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));document.getElementById('stage').scrollTop=0;}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+function toggleFS(){try{if(!document.fullscreenElement){(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{document.getElementById('fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+function show(id){document.getElementById(id).classList.toggle('show')}
+/* ---------- undo / reset for every slide ---------- */
+const slideResets=new Map();
+function onReset(el,fn){const s=(typeof el==='string'?document.getElementById(el):el).closest('.slide');if(!slideResets.has(s))slideResets.set(s,[]);slideResets.get(s).push(fn);}
+function resetSlide(s){s.querySelectorAll('.think.show,.feedback.show').forEach(e=>e.classList.remove('show'));
+  s.querySelectorAll('.flip.on').forEach(e=>e.classList.remove('on'));
+  s.querySelectorAll('.tf').forEach(e=>e.classList.remove('ok','no'));
+  s.querySelectorAll('.chip.hit,.chip.miss').forEach(e=>{if(!e.classList.contains('pc'))e.classList.remove('hit','miss')});
+  s.querySelectorAll('.timer').forEach(t=>t.querySelectorAll('button')[1].click());
+  (slideResets.get(s)||[]).forEach(f=>f());}
+function addResetButtons(){slides.forEach((s,i)=>{if(i===0||s.querySelector('.reset-slide'))return;
+  if(!s.querySelector('.think,.feedback,.flip,.tf,.chip,.timer,.opt,.ev,.plan,.rm')&&!slideResets.has(s))return;
+  const b=document.createElement('button');b.className='reset-slide';b.textContent='↺ Reset this slide';b.onclick=()=>resetSlide(s);s.prepend(b);});}
+
+
+/* ---------- timers ---------- */
+document.querySelectorAll('[data-timer]').forEach(el=>{const total=+el.dataset.timer;let left=total,iv=null;
+  el.innerHTML=`<div class="timer"><span class="t"></span><button>Start</button><button>Reset</button></div>`;
+  const box=el.firstChild,t=box.querySelector('.t'),[bs,br]=box.querySelectorAll('button');
+  const draw=()=>{t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')};draw();
+  bs.onclick=()=>{if(iv){clearInterval(iv);iv=null;bs.textContent='Start';return}
+    bs.textContent='Pause';iv=setInterval(()=>{left--;draw();if(left<=0){clearInterval(iv);iv=null;box.classList.add('done');bs.textContent='Start'}},1000)};
+  br.onclick=()=>{clearInterval(iv);iv=null;left=total;box.classList.remove('done');bs.textContent='Start';draw()};});
+
+/* ---------- SVG scene builder ---------- */
+function clock(h,m,x,y){const ma=m*6,ha=(h%12)*30+m*.5;
+  return `<g transform="translate(${x},${y})"><circle r="30" fill="#f3ead9" stroke="#8a6d3b" stroke-width="5"/>
+  <circle cx="-22" cy="-28" r="9" fill="#c9a24e"/><circle cx="22" cy="-28" r="9" fill="#c9a24e"/>
+  <line x1="0" y1="0" x2="0" y2="-24" stroke="#222" stroke-width="2.5" transform="rotate(${ma})"/>
+  <line x1="0" y1="0" x2="0" y2="-15" stroke="#222" stroke-width="4" transform="rotate(${ha})"/><circle r="3" fill="#222"/>
+  <text y="52" text-anchor="middle" font-size="15" fill="#f3ead9" font-family="Segoe UI">${h}:${String(m).padStart(2,'0')}</text></g>`}
+function windowSvg(w){let inner='';
+  if(w==='rain'){inner='<g class="rain">'+Array.from({length:9},(_,i)=>`<line x1="${492+i*11}" y1="${50+(i%3)*14}" x2="${488+i*11}" y2="${66+(i%3)*14}" stroke="#9fc3d6" stroke-width="2" style="animation-delay:${i*.09}s"/>`).join('')+'</g>'}
+  if(w==='fog'){inner=`<rect x="485" y="40" width="110" height="110" fill="#d9d9d9" opacity=".75"/><ellipse cx="520" cy="90" rx="40" ry="12" fill="#fff" opacity=".5"/><ellipse cx="565" cy="120" rx="35" ry="10" fill="#fff" opacity=".5"/>`}
+  return `<rect x="480" y="35" width="120" height="120" fill="#5d7486" stroke="#6b4f33" stroke-width="8"/>${inner}<line x1="540" y1="35" x2="540" y2="155" stroke="#6b4f33" stroke-width="5"/><line x1="480" y1="95" x2="600" y2="95" stroke="#6b4f33" stroke-width="5"/>`}
+function bug(opts){const {x=300,y=232,rot=0,calm=false,cls='',s=0.85}=opts;
+  // top view, head to the left. Flat oval body, glossy reddish-brown armour, pronotum shield over the head, 2 long antennae, 6 spiny legs on the thorax, segmented abdomen.
+  const legDefs=[[-38,-1,[-52,-52],[-78,-70]],[-18,-1,[-14,-58],[-2,-88]],[2,-1,[34,-56],[74,-84]],[-38,1,[-52,52],[-78,70]],[-18,1,[-14,58],[-2,88]],[2,1,[34,56],[74,84]]];
+  let legs='';legDefs.forEach(([ax,sd,k,f])=>{const ay=sd*18;const [kx,ky]=k,[fx,fy]=f;
+    const sp=[[0.35,1],[0.65,1]].map(([t])=>{const px=ax+(kx-ax)*t,py=ay+(ky-ay)*t;return `<line x1="${px}" y1="${py}" x2="${px+4}" y2="${py+sd*5}" stroke="#2a160a" stroke-width="1.6"/>`}).join('')+
+      [0.3,0.6].map(t=>{const px=kx+(fx-kx)*t,py=ky+(fy-ky)*t;return `<line x1="${px}" y1="${py}" x2="${px+5}" y2="${py+sd*3}" stroke="#2a160a" stroke-width="1.4"/>`}).join('');
+    legs+=`<g class="leg ${sd>0?'leg-d':''}"><polyline points="${ax},${ay} ${kx},${ky} ${fx},${fy}" fill="none" stroke="#3d200d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>${sp}</g>`});
+  const segs=[-4,10,24,38,52,66,80].map(a=>{const rx=72,cx=22,dy=34*Math.sqrt(Math.max(0,1-((a-cx)/rx)**2));return `<path d="M${a} ${-dy+2} Q${a+9} 0 ${a} ${dy-2}" stroke="#3b1d0c" stroke-width="2.2" fill="none" opacity=".8"/>`}).join('');
+  return `<g class="${cls}"><g transform="translate(${x},${y}) rotate(${rot}) scale(${s})" class="${calm?'calm':''}">
+  <defs><radialGradient id="cbody" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#b0622c"/><stop offset=".55" stop-color="#7a3a16"/><stop offset="1" stop-color="#40190a"/></radialGradient>
+  <radialGradient id="cshield" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#c47a3e"/><stop offset=".6" stop-color="#8a4a1e"/><stop offset="1" stop-color="#4a220c"/></radialGradient></defs>
+  ${legs}
+  <g class="ant"><path d="M-100 -5 C-120 -30 -160 -60 -215 -66" stroke="#3a1c0a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+  <g class="ant ant2"><path d="M-100 5 C-125 28 -165 52 -212 70" stroke="#3a1c0a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
+  <line x1="92" y1="-8" x2="112" y2="-16" stroke="#3a1c0a" stroke-width="3" stroke-linecap="round"/><line x1="92" y1="8" x2="112" y2="16" stroke="#3a1c0a" stroke-width="3" stroke-linecap="round"/>
+  <ellipse cx="22" cy="0" rx="72" ry="34" fill="url(#cbody)" stroke="#2a1206" stroke-width="2.5"/>
+  ${segs}
+  <ellipse cx="-92" cy="0" rx="12" ry="13" fill="#2e1608"/><circle cx="-97" cy="-7" r="3" fill="#120700"/><circle cx="-97" cy="7" r="3" fill="#120700"/>
+  <path d="M-30 -36 C-55 -38 -86 -26 -90 0 C-86 26 -55 38 -30 36 C-22 20 -22 -20 -30 -36 Z" fill="url(#cshield)" stroke="#2a1206" stroke-width="2.5"/>
+  <path d="M-40 -22 C-52 -24 -66 -14 -70 -4 C-64 -6 -56 -6 -50 -10 C-46 -14 -42 -18 -40 -22 Z" fill="#241005" opacity=".8"/>
+  <path d="M-40 22 C-52 24 -66 14 -70 4 C-64 6 -56 6 -50 10 C-46 14 -42 18 -40 22 Z" fill="#241005" opacity=".8"/>
+  <ellipse cx="10" cy="-14" rx="44" ry="8" fill="#fff" opacity=".22"/>
+  <ellipse cx="-55" cy="-20" rx="14" ry="5" fill="#fff" opacity=".25"/>
+  </g></g>`}
+
+function room(parts){const {weather='none',time,bugOpts={},extra='',doors='',picture=true,shake=false}=parts;
+  return `<svg class="scene-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="400" fill="#3a3129"/><rect y="300" width="640" height="100" fill="#4a3b2e"/>
+  ${windowSvg(weather)}
+  ${picture?`<g transform="translate(330,48)"><rect width="70" height="86" fill="#c9a24e"/><rect x="7" y="7" width="56" height="72" fill="#e9dcc3"/><circle cx="35" cy="30" r="11" fill="#7a5a3a"/><rect x="18" y="16" width="34" height="10" rx="5" fill="#5a3f28"/><rect x="16" y="46" width="38" height="22" rx="9" fill="#5a3f28"/></g>`:''}
+  ${doors}
+  <g ${shake?'class="shake"':''}>
+  <rect x="150" y="215" width="330" height="70" rx="10" fill="#8c6a4a"/><rect x="140" y="170" width="22" height="130" fill="#6b4f33"/><rect x="468" y="190" width="22" height="110" fill="#6b4f33"/>
+  <rect x="160" y="205" width="300" height="24" rx="8" fill="#e9dcc3"/>
+  ${bug(bugOpts)}
+  </g>
+  ${time?clock(time[0],time[1],80,140):''}
+  ${extra}</svg>`}
+const doorL=(t)=>`<rect x="14" y="200" width="56" height="100" fill="#5b4430" stroke="#2f2216" stroke-width="3"/><circle cx="60" cy="252" r="4" fill="#c9a24e"/>${t?`<text x="44" y="190" text-anchor="middle" font-size="16" fill="#f3ead9" class="knock">${t}</text>`:''}`;
+const doorR=(t)=>`<rect x="570" y="200" width="56" height="100" fill="#5b4430" stroke="#2f2216" stroke-width="3"/><circle cx="580" cy="252" r="4" fill="#c9a24e"/>${t?`<text x="598" y="190" text-anchor="middle" font-size="16" fill="#f3ead9" class="knock">${t}</text>`:''}`;
+const bubble=(x,y,txt,w=200)=>`<g><rect x="${x}" y="${y}" width="${w}" height="44" rx="14" fill="#f3ead9"/><text x="${x+w/2}" y="${y+28}" text-anchor="middle" font-size="16" fill="#1c1814" font-family="Segoe UI">${txt}</text></g>`;
+
+function sceneBlock(containerId,scenes){const box=document.getElementById(containerId);let i=0;
+  box.innerHTML=`<div class="svgslot"></div><div class="scene-cap"><div class="para"></div><h3></h3><p></p>
+  <div class="think"></div><div class="scene-ctrl"><button class="btn ghost">←</button><button class="btn">Next scene →</button><button class="btn ghost ask">Ask the class</button><span class="count"></span></div></div>`;
+  const slot=box.querySelector('.svgslot'),para=box.querySelector('.para'),h=box.querySelector('h3'),p=box.querySelector('p'),th=box.querySelector('.think'),c=box.querySelector('.count');
+  const [bb,bn,ba]=box.querySelectorAll('button');
+  function draw(){const s=scenes[i];slot.innerHTML=s.svg;para.textContent=s.para;h.textContent=s.title;p.innerHTML=s.text;
+    th.innerHTML='<b>Ask:</b> '+s.ask;th.classList.remove('show');c.textContent=`Scene ${i+1} of ${scenes.length}`;}
+  bb.onclick=()=>{if(i>0){i--;draw()}};bn.onclick=()=>{if(i<scenes.length-1){i++;draw()}};ba.onclick=()=>th.classList.toggle('show');draw();onReset(box,()=>{i=0;draw()});}
+
+/* ---------- extra helpers ---------- */
+function resetStars(){teams.forEach(t=>t.s=0);saveTeams();drawTeams();}
+const person=(x,label,color='#3d4a5c',hat=false)=>`<g transform="translate(${x},215)"><circle cx="0" cy="0" r="13" fill="#e6c9a8"/>${hat?'<rect x="-15" y="-22" width="30" height="9" rx="3" fill="#1c1814"/>':''}<rect x="-15" y="14" width="30" height="48" rx="8" fill="${color}"/><rect x="-12" y="60" width="9" height="26" fill="#2a2a2a"/><rect x="3" y="60" width="9" height="26" fill="#2a2a2a"/><text x="0" y="-30" text-anchor="middle" font-size="15" fill="#f3ead9" font-family="Segoe UI" font-weight="700">${label}</text></g>`;
+const wallL=`<rect x="0" y="0" width="140" height="300" fill="#2e2620"/><line x1="140" y1="0" x2="140" y2="300" stroke="#1c1814" stroke-width="6"/>`;
+const wallR=`<rect x="540" y="0" width="100" height="300" fill="#2e2620"/><line x1="540" y1="0" x2="540" y2="300" stroke="#1c1814" stroke-width="6"/>`;
+const carpet=`<ellipse cx="320" cy="345" rx="170" ry="34" fill="#7a3b2e" stroke="#5a2a20" stroke-width="4"/>`;
+const bell=`<text x="548" y="30" font-size="24" font-weight="800" fill="#d9a441" class="knock">RING!</text>`;
+function floorScene(o={}){const {time,extra='',shake=false,people=''}=o;
+  return `<svg class="scene-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="400" fill="#3a3129"/><rect y="300" width="640" height="100" fill="#4a3b2e"/>
+  ${people}
+  <rect x="200" y="200" width="250" height="60" rx="10" fill="#8c6a4a" opacity=".55"/>
+  ${carpet}
+  <g ${shake?'class="shake"':''}>${bug({x:320,y:332,calm:o.calm})}</g>
+  ${time?clock(time[0],time[1],470,95):''}${extra}</svg>`}
+
+const cane=(x)=>`<line x1="${x+14}" y1="230" x2="${x+70}" y2="170" stroke="#c9a24e" stroke-width="5" stroke-linecap="round"/><rect x="${x-40}" y="228" width="26" height="34" fill="#e9dcc3" transform="rotate(-15 ${x-27} 245)"/>`;
+/* ---------- scene helper ---------- */
+function scene(o={}){const {bx=320,by=330,rot=0,calm=false,people='',extra='',door=false,shake=false,dark=false,couch=false,s}=o;
+  return `<svg class="scene-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
+  <rect width="640" height="400" fill="${dark?'#2f2822':'#3a3129'}"/><rect y="300" width="640" height="100" fill="${dark?'#40352a':'#4a3b2e'}"/>
+  ${door?`<rect x="250" y="90" width="120" height="210" fill="${door==='light'?'#d9b46a':'#1f1a15'}"/><rect x="250" y="90" width="22" height="210" fill="#5b4430" stroke="#2f2216" stroke-width="3"/>`:''}
+  ${people}
+  <g ${shake?'class="shake"':''}>${bug({x:bx,y:by,rot,calm,s})}</g>
+  ${couch?`<g opacity=".8"><rect x="380" y="250" width="240" height="40" rx="10" fill="#5a3f5a"/><rect x="370" y="200" width="260" height="55" rx="14" fill="#6b4c6b"/><rect x="385" y="290" width="14" height="14" fill="#2a1d2a"/><rect x="600" y="290" width="14" height="14" fill="#2a1d2a"/></g>`:''}
+  ${extra}</svg>`}
+const bowl=(x,y,label)=>`<ellipse cx="${x}" cy="${y}" rx="34" ry="10" fill="#e9dcc3"/><path d="M${x-34} ${y} Q${x} ${y+30} ${x+34} ${y}" fill="#cbbfa8"/>${label?`<text x="${x}" y="${y+40}" text-anchor="middle" font-size="14" fill="#f3ead9">${label}</text>`:''}`;
+const paper=(x,y)=>`<rect x="${x}" y="${y}" width="150" height="46" fill="#d8d2c4" transform="rotate(-4 ${x} ${y})"/><circle cx="${x+25}" cy="${y+20}" r="9" fill="#6f8a3a"/><circle cx="${x+50}" cy="${y+18}" r="8" fill="#e8d36a"/><rect x="${x+68}" y="${y+12}" width="26" height="8" rx="4" fill="#f0eadc"/><circle cx="${x+110}" cy="${y+22}" r="5" fill="#7a3a20"/><circle cx="${x+122}" cy="${y+26}" r="5" fill="#c9a24e"/>`;
+
+/* ---------- recap scenes (pp. 66–73) ---------- */
+sceneBlock('recapScenes',[
+ {para:'Pages 66–68',title:'Opening the door',svg:scene({door:true,bx:310,by:210,rot:90,extra:`<text x="350" y="190" font-size="26" font-weight="800" fill="#d9a441" class="knock">CLICK!</text>`}),
+  text:'The manager calls his voice "an animal\'s voice". They send for a doctor and a locksmith, but Gregor opens the door himself, <b>with his mouth</b>.',
+  ask:'Why did Gregor feel happy when they called the doctor?'},
+ {para:'Pages 69–71',title:'They see him',svg:scene({door:true,bx:310,by:240,rot:90,people:person(110,'Manager','#2b2b2b',true)+person(470,'Mother','#7a4a5a')+person(540,'Father','#4a5a3a'),extra:`<text x="60" y="160" font-size="30" font-weight="800" fill="#d0644f">"Oh!"</text>`}),
+  text:'The manager backs away and <b>runs down the stairs</b>. The mother screams for help. Gregor still talks about work.',
+  ask:'Who reacted the worst?'},
+ {para:'Pages 72–73',title:'Driven back',svg:scene({door:true,bx:290,by:290,rot:-15,shake:true,people:person(500,'Father','#4a5a3a')+cane(500),extra:`<text x="420" y="150" font-size="26" font-weight="800" fill="#d0644f" class="knock">HISS!</text>`}),
+  text:'The father drives Gregor back with a <b>cane</b> and a newspaper, <b>hissing</b>. Gregor gets stuck in the door and is pushed in, <b>bleeding</b>. End of Part I.',
+  ask:'Who acted more like an animal: Gregor or the father?'}
+]);
+
+/* ---------- T/F (pp. 66–73) ---------- */
+const tfs=[['Gregor opened the door with his hands.',false,'False: with his mouth; he has no hands (page 68).'],
+ ['The manager says Gregor\'s voice sounded like an animal\'s.',true,'True: "That was an animal\'s voice." (page 67).'],
+ ['There is a photo of Gregor as a soldier on the wall.',true,'True: a proud lieutenant (page 69).'],
+ ['The manager stays and talks calmly with Gregor.',false,'False: he runs down the stairs (page 71).'],
+ ['The father pushes Gregor back with a cane and a newspaper.',true,'True: hissing like a wild man (pages 72–73).']];
+document.getElementById('tfList').innerHTML=tfs.map((t,i)=>`<div class="tf" id="tf${i}"><span class="s">${i+1}. ${t[0]}</span><button class="t" onclick="tf(${i},true)">TRUE</button><button class="f" onclick="tf(${i},false)">FALSE</button><span class="why">${t[2]}</span></div>`).join('');
+const tfPick={};function tf(i,a){const el=document.getElementById('tf'+i);el.classList.remove('ok','no');if(tfPick[i]===a){delete tfPick[i];return}tfPick[i]=a;el.classList.add(a===tfs[i][1]?'ok':'no')}
+onReset('tfList',()=>{for(const k in tfPick)delete tfPick[k]});
+
+/* ---------- prediction check ---------- */
+const lastOpts=['The family takes care of Gregor.','The family locks him away and ignores him.','Gregor turns back into a human.','Only his sister helps him.'];
+const right=[0,0,0,1];
+let lastVotes=[0,0,0,0];try{const v=localStorage.getItem('meta144_vote_predict');if(v)lastVotes=JSON.parse(v)}catch(e){}
+document.getElementById('predCheck').innerHTML=lastOpts.map((o,i)=>`<div class="opt" id="pc${i}"><span class="letter">${'ABCD'[i]}</span><div class="txt">${o}</div><span class="num">${lastVotes[i]||0}</span><span class="hint">votes</span></div>`).join('');
+let predShown=false;function revealPred(){predShown=!predShown;[0,1,2,3].forEach(i=>{const r=document.getElementById('pc'+i);r.classList.remove('correct','incorrect');if(predShown)r.classList.add(right[i]?'correct':'incorrect')});document.getElementById('predFb').classList.toggle('show',predShown);document.getElementById('predBtn').textContent=predShown?'Hide answer':'Reveal what happens';}
+onReset('predCheck',()=>{if(predShown)revealPred()});
+
+/* ---------- vocab (pp. 73–77) ---------- */
+const vocab=[['aversion','He turned away from the bowl almost with aversion. (p.74)','strong dislike'],
+ ['tranquility','What if all tranquility should come to an end? (p.74)','peace and calm'],
+ ['hesitant','He wanted to bring in the hesitant visitor. (p.74)','unsure, not ready to act'],
+ ['compelled','He was compelled to lie flat on the floor. (p.74)','forced'],
+ ['invalid','As if she was in the presence of a serious invalid. (p.75)','a very sick person'],
+ ['delicacy','Out of her delicacy of feeling, she went away. (p.75)','kindness and care for others\' feelings'],
+ ['asphyxiation','Minor attacks of asphyxiation. (p.76)','not being able to breathe'],
+ ['hearsay','They knew what he ate only by hearsay. (p.76)','what other people tell you'],
+ ['oath','She swore a fearful oath not to betray anyone. (p.77)','a serious promise']];
+document.getElementById('vocab').innerHTML=vocab.map(v=>`<div class="flip" onclick="this.classList.toggle('on')"><div class="in"><div class="f">${v[0]}<small>${v[1]}</small></div><div class="b"><b>${v[0]}</b>${v[2]}</div></div></div>`).join('');
+
+/* ---------- new scenes (pp. 73–77) ---------- */
+sceneBlock('newScenes',[
+ {para:'Page 73',title:'Waking up in the dark',svg:scene({dark:true,bx:330,by:320,calm:true,extra:bowl(200,330,'milk + bread')+`<line x1="0" y1="80" x2="640" y2="80" stroke="#d9b46a" stroke-width="1" opacity=".15"/>`}),
+  text:'Gregor wakes up in the evening. His left side is one long <b>scar</b> and one small leg <b>drags</b> behind him. He smells food: a bowl of <b>sweetened milk with white bread</b>.',
+  ask:'Who do you think left the milk? Why?'},
+ {para:'Pages 73–74',title:'His favourite drink?',svg:scene({dark:true,bx:400,by:320,rot:15,extra:bowl(200,330)+bubble(140,60,'Yuck… I used to love milk.',240)}),
+  text:'He is very hungry and dips his head into the milk. But he <b>hates it</b> now, even though it was his favourite drink. He turns away with <b>aversion</b>.',
+  ask:'What does this tell us about Gregor\'s body?'},
+ {para:'Page 74 · paragraph 45',title:'A silent family',svg:scene({dark:true,door:'light',bx:180,by:320,calm:true,extra:bubble(330,40,'What a quiet life the family leads.',290)}),
+  text:'Through the crack in the door he sees the living room lit, but <b>no sound</b>. His father used to read the newspaper aloud every evening. Gregor feels <b>proud</b> he gave them this life, then worries: what if it all ends?',
+  ask:'Why is the family so quiet tonight?'},
+ {para:'Page 74',title:'Under the couch',svg:scene({dark:true,couch:true,bx:500,by:298,s:.6,calm:true}),
+  text:'Doors open a crack and shut again. Nobody comes in. The keys are now on the <b>outside</b>. With a slight <b>shame</b>, Gregor hides <b>under the couch</b>, where he feels safe.',
+  ask:'Earlier, everyone wanted to come in. Now no one does. Why?'},
+ {para:'Page 75',title:'Grete comes in',svg:scene({couch:true,bx:500,by:298,s:.6,people:person(140,'Grete','#8a4a6a'),extra:bubble(40,70,'(slam!) …sorry.',150)+bowl(260,330)}),
+  text:'Early in the morning, his sister Grete opens the door. When she sees him, she <b>slams it shut</b> in shock, then comes back in on tiptoe "as if in the presence of a serious <b>invalid</b> or a total stranger." She notices the milk is untouched.',
+  ask:'Is Grete brave? Is she scared? Find one clue for each.'},
+ {para:'Page 75',title:'A test menu',svg:scene({couch:true,bx:520,by:298,s:.6,extra:paper(190,320)+bowl(120,340,'water')}),
+  text:'Grete brings a whole <b>selection</b> on an old newspaper: half-rotten vegetables, bones with sauce, raisins, almonds, cheese, bread, and a bowl of water. Then she leaves and <b>locks the door</b> so he can eat in peace.',
+  ask:'Why does she leave the room while he eats?'},
+ {para:'Page 76',title:'Cheese!',svg:scene({bx:470,by:320,rot:-10,extra:paper(200,320)+bubble(110,60,'Mmm, the old cheese!',200)}),
+  text:'He eats the <b>cheese</b> greedily (he called it inedible two days ago), then the old vegetables and sauce. The <b>fresh food</b> disgusts him. Later, squeezed under the couch, he can hardly breathe while Grete sweeps everything away.',
+  ask:'He thinks: "Am I now going to be less sensitive?" What does he mean?'},
+ {para:'Pages 76–77',title:'Life outside the door',svg:scene({couch:true,bx:500,by:298,s:.6,people:wallL+person(35,'Father','#4a5a3a')+person(103,'Mother','#7a4a5a'),extra:bubble(170,40,'Well, today it tasted good to him.',270)}),
+  text:'Grete feeds him twice a day, secretly. No one thinks Gregor can <b>understand</b> them. The servant girl begs to <b>quit</b> and swears never to tell anyone. The family hardly eats. The father opens his old <b>lockbox</b> to explain the money.',
+  ask:'Why does the family keep Gregor a secret?'}
+]);
+
+/* ---------- menu ---------- */
+const foods=[['milk with white bread','H'],['old cheese','L'],['half-rotten vegetables','L'],['bones with white sauce','L'],['fresh food','H']];
+const menuState=foods.map(()=>0);
+document.getElementById('menu').innerHTML=foods.map((f,i)=>`<span class="chip" id="mf${i}">${f[0]}<b class="tagx"></b></span>`).join('');
+const drawMenu=()=>foods.forEach((f,i)=>{const c=document.getElementById('mf'+i);c.querySelector('.tagx').textContent=['',' · likes',' · hates'][menuState[i]];});
+foods.forEach((f,i)=>document.getElementById('mf'+i).onclick=()=>{menuState[i]=(menuState[i]+1)%3;drawMenu()});
+let menuShown=false;function revealMenu(){menuShown=!menuShown;foods.forEach((f,i)=>{const c=document.getElementById('mf'+i);c.classList.remove('hit','miss');if(menuShown)c.classList.add(f[1]==='L'?'hit':'miss')});document.getElementById('menuFb').classList.toggle('show',menuShown);document.getElementById('menuBtn').textContent=menuShown?'Hide answers':'Reveal the answers';}
+onReset('menu',()=>{menuState.fill(0);drawMenu();if(menuShown)revealMenu()});
+
+/* ---------- word hunts ---------- */
+function makeHunt(id,items){const el=document.getElementById(id);
+  el.innerHTML=items.sort(()=>Math.random()-.5).map(h=>`<span class="chip" data-r="${h[1]}">${h[0]}</span>`).join('');
+  el.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{if(c.classList.contains('hit')||c.classList.contains('miss'))c.classList.remove('hit','miss');else c.classList.add(c.dataset.r==='1'?'hit':'miss')});}
+makeHunt('hunt1',[['not a sound was audible',1],['it was so still all around',1],['a quiet life the family leads',1],['stared fixedly into the darkness',1],['the reading aloud had fallen out of their routine',1],['set himself moving',0],['crawled up and down in his room',0]]);
+makeHunt('hunt2',[['on her knees',1],['begged his mother to let her go immediately',1],['thanked them with tears in her eyes',1],['as if receiving the greatest favour',1],['swore a fearful oath not to betray anyone',1],['his sister had to team up with his mother',0],['"Thank you. I have enough"',0]]);
+
+/* ---------- Grete cards ---------- */
+const grete=[['She slams the door when she sees him.','Scared','She can\'t control her shock (p.75).'],
+ ['She comes back in on tiptoe.','Both','She is careful, as if he were very sick or a stranger (p.75).'],
+ ['She carries the milk bowl out with a rag.','Scared','She won\'t touch it with her bare hands (p.75).'],
+ ['She brings a whole selection of food.','Kind','She tests his new taste "out of the goodness of her heart" (p.75).'],
+ ['She leaves so he can eat alone.','Kind','"Out of her delicacy of feeling" (p.75).'],
+ ['"Well, today it tasted good to him."','Kind','She notices and cares if he eats (p.76).']];
+document.getElementById('grete').innerHTML=grete.map(g=>`<div class="flip" onclick="this.classList.toggle('on')"><div class="in"><div class="f">${g[0]}<small>Kind or scared?</small></div><div class="b"><b>${g[1]}</b>${g[2]}</div></div></div>`).join('');
+
+/* ---------- votes ---------- */
+function makeVote(id,q,opts){const el=document.getElementById(id);const counts=store.get('vote_'+id,opts.map(()=>0));
+  el.innerHTML=`<div class="vote-q">${q}</div><div class="opts">${opts.map((o,i)=>`<div class="opt"><span class="letter">${'ABCD'[i]}</span><div><div class="txt">${o}</div><div class="bar"></div></div><span class="num">0</span><span class="pm"><button>–</button><button>+</button></span></div>`).join('')}</div>
+  <div class="vote-ctrl"><button class="btn ghost" data-r>Clear votes</button></div>`;
+  const rows=[...el.querySelectorAll('.opt')];
+  const draw=()=>{const max=Math.max(1,...counts);rows.forEach((r,i)=>{r.querySelector('.num').textContent=counts[i];r.querySelector('.bar').style.width=(counts[i]/max*100)+'%'});store.set('vote_'+id,counts)};
+  rows.forEach((r,i)=>{const [m,p]=r.querySelectorAll('.pm button');m.onclick=()=>{counts[i]=Math.max(0,counts[i]-1);draw()};p.onclick=()=>{counts[i]++;draw()}});
+  el.querySelector('[data-r]').onclick=()=>{counts.fill(0);draw()};onReset(el,()=>{counts.fill(0);draw()});draw();}
+makeVote('gvote','Class vote: Grete is…',['Mostly kind','Mostly scared','Both kind and scared']);
+makeVote('predict','What will the father\'s lockbox show?',['The family has no money at all.','The father secretly saved some money.','Gregor\'s debt to the boss is paid.','Grete must start working.']);
+
+addResetButtons();drawTeams();go(0);
+</script>
+</body>
+</html>
