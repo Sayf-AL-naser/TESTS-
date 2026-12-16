@@ -57,12 +57,6 @@ p,li{font-size:24px;line-height:1.45}
 .leg:nth-child(2n){animation-delay:.17s}
 .leg:nth-child(3n){animation-duration:.27s}
 .calm .leg{animation-duration:1.4s}
-.leg.leg-d{transform-origin:50% 0%}
-.leg{animation-name:wig2}
-@keyframes wig2{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
-.ant{transform-box:fill-box;transform-origin:100% 100%;animation:ant 1.6s ease-in-out infinite alternate}
-.ant2{transform-origin:100% 0%;animation-delay:.5s}
-@keyframes ant{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
 @keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
 .rain line{animation:rain .8s linear infinite}
 @keyframes rain{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
@@ -370,37 +364,17 @@ function windowSvg(w){let inner='';
   if(w==='rain'){inner='<g class="rain">'+Array.from({length:9},(_,i)=>`<line x1="${492+i*11}" y1="${50+(i%3)*14}" x2="${488+i*11}" y2="${66+(i%3)*14}" stroke="#9fc3d6" stroke-width="2" style="animation-delay:${i*.09}s"/>`).join('')+'</g>'}
   if(w==='fog'){inner=`<rect x="485" y="40" width="110" height="110" fill="#d9d9d9" opacity=".75"/><ellipse cx="520" cy="90" rx="40" ry="12" fill="#fff" opacity=".5"/><ellipse cx="565" cy="120" rx="35" ry="10" fill="#fff" opacity=".5"/>`}
   return `<rect x="480" y="35" width="120" height="120" fill="#5d7486" stroke="#6b4f33" stroke-width="8"/>${inner}<line x1="540" y1="35" x2="540" y2="155" stroke="#6b4f33" stroke-width="5"/><line x1="480" y1="95" x2="600" y2="95" stroke="#6b4f33" stroke-width="5"/>`}
-function bug(opts){const {x=300,y=232,rot=0,calm=false,cls='',s=0.85}=opts;
-  // top view, head to the left. Flat oval body, glossy reddish-brown armour, pronotum shield over the head, 2 long antennae, 6 spiny legs on the thorax, segmented abdomen.
-  const legDefs=[[-38,-1,[-52,-52],[-78,-70]],[-18,-1,[-14,-58],[-2,-88]],[2,-1,[34,-56],[74,-84]],[-38,1,[-52,52],[-78,70]],[-18,1,[-14,58],[-2,88]],[2,1,[34,56],[74,84]]];
-  let legs='';legDefs.forEach(([ax,sd,k,f])=>{const ay=sd*18;const [kx,ky]=k,[fx,fy]=f;
-    const sp=[[0.35,1],[0.65,1]].map(([t])=>{const px=ax+(kx-ax)*t,py=ay+(ky-ay)*t;return `<line x1="${px}" y1="${py}" x2="${px+4}" y2="${py+sd*5}" stroke="#2a160a" stroke-width="1.6"/>`}).join('')+
-      [0.3,0.6].map(t=>{const px=kx+(fx-kx)*t,py=ky+(fy-ky)*t;return `<line x1="${px}" y1="${py}" x2="${px+5}" y2="${py+sd*3}" stroke="#2a160a" stroke-width="1.4"/>`}).join('');
-    legs+=`<g class="leg ${sd>0?'leg-d':''}"><polyline points="${ax},${ay} ${kx},${ky} ${fx},${fy}" fill="none" stroke="#3d200d" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round"/>${sp}</g>`});
-  const segs=[-4,10,24,38,52,66,80].map(a=>{const rx=72,cx=22,dy=34*Math.sqrt(Math.max(0,1-((a-cx)/rx)**2));return `<path d="M${a} ${-dy+2} Q${a+9} 0 ${a} ${dy-2}" stroke="#3b1d0c" stroke-width="2.2" fill="none" opacity=".8"/>`}).join('');
-  return `<g class="${cls}"><g transform="translate(${x},${y}) rotate(${rot}) scale(${s})" class="${calm?'calm':''}">
-  <defs><radialGradient id="cbody" cx="40%" cy="35%" r="75%"><stop offset="0" stop-color="#b0622c"/><stop offset=".55" stop-color="#7a3a16"/><stop offset="1" stop-color="#40190a"/></radialGradient>
-  <radialGradient id="cshield" cx="45%" cy="35%" r="70%"><stop offset="0" stop-color="#c47a3e"/><stop offset=".6" stop-color="#8a4a1e"/><stop offset="1" stop-color="#4a220c"/></radialGradient></defs>
-  ${legs}
-  <g class="ant"><path d="M-100 -5 C-120 -30 -160 -60 -215 -66" stroke="#3a1c0a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
-  <g class="ant ant2"><path d="M-100 5 C-125 28 -165 52 -212 70" stroke="#3a1c0a" stroke-width="2.4" fill="none" stroke-linecap="round"/></g>
-  <line x1="92" y1="-8" x2="112" y2="-16" stroke="#3a1c0a" stroke-width="3" stroke-linecap="round"/><line x1="92" y1="8" x2="112" y2="16" stroke="#3a1c0a" stroke-width="3" stroke-linecap="round"/>
-  <ellipse cx="22" cy="0" rx="72" ry="34" fill="url(#cbody)" stroke="#2a1206" stroke-width="2.5"/>
-  ${segs}
-  <ellipse cx="-92" cy="0" rx="12" ry="13" fill="#2e1608"/><circle cx="-97" cy="-7" r="3" fill="#120700"/><circle cx="-97" cy="7" r="3" fill="#120700"/>
-  <path d="M-30 -36 C-55 -38 -86 -26 -90 0 C-86 26 -55 38 -30 36 C-22 20 -22 -20 -30 -36 Z" fill="url(#cshield)" stroke="#2a1206" stroke-width="2.5"/>
-  <path d="M-40 -22 C-52 -24 -66 -14 -70 -4 C-64 -6 -56 -6 -50 -10 C-46 -14 -42 -18 -40 -22 Z" fill="#241005" opacity=".8"/>
-  <path d="M-40 22 C-52 24 -66 14 -70 4 C-64 6 -56 6 -50 10 C-46 14 -42 18 -40 22 Z" fill="#241005" opacity=".8"/>
-  <path d="M-30 -1 C-14 -36 44 -38 98 -6 C62 -2 20 -1 -30 -1 Z" fill="#9a5222" opacity=".88" stroke="#2a1206" stroke-width="1.8"/>
-  <path d="M-30 1 C-14 36 44 38 98 6 C62 2 20 1 -30 1 Z" fill="#8a4719" opacity=".88" stroke="#2a1206" stroke-width="1.8"/>
-  <path d="M-20 -6 C10 -18 45 -20 80 -10" stroke="#5a2a0e" stroke-width="1.2" fill="none" opacity=".7"/>
-  <path d="M-20 6 C10 18 45 20 80 10" stroke="#5a2a0e" stroke-width="1.2" fill="none" opacity=".7"/>
-  <path d="M-10 -12 C20 -22 50 -22 70 -16" stroke="#5a2a0e" stroke-width="1" fill="none" opacity=".5"/>
-  <path d="M-10 12 C20 22 50 22 70 16" stroke="#5a2a0e" stroke-width="1" fill="none" opacity=".5"/>
-  <ellipse cx="10" cy="-14" rx="44" ry="8" fill="#fff" opacity=".22"/>
-  <ellipse cx="-55" cy="-20" rx="14" ry="5" fill="#fff" opacity=".25"/>
-  </g></g>`}
-
+function bug(opts){const {x=300,y=232,rot=0,calm=false,cls=''}=opts;
+  let legs='';for(let i=0;i<6;i++){const lx=-55+i*22;legs+=`<g class="leg"><line x1="${lx}" y1="-14" x2="${lx-6}" y2="-44" stroke="#3a2412" stroke-width="5" stroke-linecap="round"/></g>`}
+  return `<g class="${cls}"><g transform="translate(${x},${y}) rotate(${rot})" class="${calm?'calm':''}">${legs}
+  <ellipse cx="0" cy="0" rx="78" ry="30" fill="#7a4a24" stroke="#3a2412" stroke-width="4"/>
+  ${[-40,-15,10,35].map(a=>`<path d="M${a} -28 Q${a+6} 0 ${a} 28" stroke="#3a2412" stroke-width="3" fill="none"/>`).join('')}
+  <path d="M-62 -3 C-40 -40 30 -44 74 -10 C40 -6 -10 -4 -62 -3 Z" fill="#9a5a2c" opacity=".85" stroke="#3a2412" stroke-width="2.5"/>
+  <path d="M-62 3 C-40 40 30 44 74 10 C40 6 -10 4 -62 3 Z" fill="#8a4f24" opacity=".85" stroke="#3a2412" stroke-width="2.5"/>
+  <path d="M-50 -8 C-20 -26 20 -28 60 -12" stroke="#5a3418" stroke-width="1.5" fill="none" opacity=".7"/>
+  <path d="M-50 8 C-20 26 20 28 60 12" stroke="#5a3418" stroke-width="1.5" fill="none" opacity=".7"/>
+  <circle cx="-86" cy="4" r="16" fill="#5e3818" stroke="#3a2412" stroke-width="4"/>
+  <line x1="-96" y1="-8" x2="-118" y2="-26" stroke="#3a2412" stroke-width="3"/><line x1="-92" y1="-11" x2="-106" y2="-34" stroke="#3a2412" stroke-width="3"/></g></g>`}
 function room(parts){const {weather='none',time,bugOpts={},extra='',doors='',picture=true,shake=false}=parts;
   return `<svg class="scene-svg" viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg">
   <rect width="640" height="400" fill="#3a3129"/><rect y="300" width="640" height="100" fill="#4a3b2e"/>
