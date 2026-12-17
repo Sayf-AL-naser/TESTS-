@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verb Mission: team game</title>
+<meta name="claude:search" content="A team quiz game for a classroom screen about adverbs and powerful verbs, set on a spaceship flying through an asteroid field. A mission map of planets leads through four rounds; teams race rockets on a scoreboard, click verb cards into sentences, type adverbs, build verb banks and score story endings. Works like a classroom game show.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0b1033;--deep:#060a24;--card:#141a4a;--line:#2a3278;--ink:#f3f4ff;--mute:#aab0e0;--pink:#ff2e6e;--sun:#ffc83d;--ok:#2ed47a;--bad:#ff5a4f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.45 "Baloo 2",system-ui,"Segoe UI",sans-serif;overflow-x:clip;min-height:100vh}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:6px 16px;font-weight:700;background:var(--line);transition:transform .12s,background .2s}
+button:hover:not(:disabled){transform:translateY(-2px)}button:active:not(:disabled){transform:scale(.96)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+mark{background:var(--sun);color:#1a1300;padding:0 6px;border-radius:6px}
+u{text-decoration-color:var(--pink);text-decoration-thickness:4px;text-underline-offset:6px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--deep);padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+header h1{margin:0;font-size:clamp(26px,3vw,38px);line-height:1.05;font-weight:800;margin-right:auto}
+header h1 small{display:block;font-size:15px;font-weight:500;color:var(--mute)}
+.tools{display:flex;gap:8px;flex-wrap:wrap}
+.tools button{background:transparent;border:2px solid var(--line);font-size:16px}
+</style>
+<header>
+  <h1>Verb Mission <small>Unit 3: Travels in space · Section 3: Selecting verbs</small></h1>
+  <div class="tools"><button id="undo">Undo score</button><button id="setup">Teams</button><button id="fs">Full screen</button></div>
+</header>
+
+<style>
+#map{background:var(--deep);padding:26px 20px 16px;display:flex;justify-content:space-between;gap:6px;position:relative;overflow-x:auto;border-bottom:3px solid var(--pink)}
+#map::before{content:"";position:absolute;left:60px;right:60px;top:52px;border-top:4px dashed var(--line)}
+@media(min-width:900px){#map{overflow:visible}}
+.pl{position:relative;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 4px;flex:1 0 96px;min-height:0}
+.pl:hover:not(:disabled){transform:none}
+.orb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:24px;font-weight:800;background:var(--card);border:4px solid var(--p);color:var(--p);transition:transform .25s,box-shadow .25s}
+.pl:hover .orb{transform:scale(1.12)}
+.pl.on .orb{background:var(--p);color:var(--deep);transform:scale(1.22);box-shadow:0 0 0 8px color-mix(in srgb,var(--p) 25%,transparent),0 0 30px var(--p)}
+.pl.done .orb{background:color-mix(in srgb,var(--p) 30%,var(--card))}
+.lb{font-size:15px;font-weight:700;color:var(--mute);text-align:center;line-height:1.1}
+.pl.on .lb{color:var(--ink)}
+.ship{position:absolute;top:-18px;width:34px;animation:hover 1.6s ease-in-out infinite}
+@keyframes hover{50%{transform:translateY(-6px) rotate(8deg)}}
+</style>
+<nav id="map" aria-label="Rounds"></nav>
+
+<style>
+#play{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;padding:18px 20px 20px}
+@media(max-width:1000px){#play{grid-template-columns:minmax(0,1fr)}}
+#stage{background:var(--card);border-radius:24px;padding:22px 26px;position:relative;overflow:hidden;min-height:520px;display:flex;flex-direction:column;gap:14px}
+#stage.shake{animation:shake .45s}
+@keyframes shake{20%,60%{transform:translateX(-12px)}40%,80%{transform:translateX(12px)}}
+.in{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(14px) scale(.98)}}
+.qtop{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.qtop h2{margin:0;font-size:clamp(26px,2.8vw,38px);line-height:1.05;color:var(--sun)}
+.dots{display:flex;gap:8px;flex-wrap:wrap}
+.dots button{width:40px;min-height:40px;padding:0;border-radius:50%;font-size:16px;background:var(--deep);border:2px solid var(--line)}
+.dots button.on{background:var(--sun);color:#1a1300;border-color:var(--sun)}
+.dots button.ok{border-color:var(--ok);color:var(--ok)}
+.dots button.x{border-color:var(--bad);color:var(--bad)}
+.banner{font-size:22px;font-weight:700;padding:8px 16px;border-radius:14px;background:var(--deep);border-left:8px solid var(--c);align-self:flex-start}
+.banner b{color:var(--c)}
+.q{font-size:clamp(28px,3.4vw,50px);line-height:1.22;font-weight:700;margin:4px 0}
+.starter{font-size:clamp(22px,2.4vw,32px);color:var(--mute)}
+.slot{display:inline-block;padding:0 10px;border-radius:10px;background:color-mix(in srgb,var(--pink) 25%,transparent);border:3px dashed var(--pink);transition:all .3s}
+.slot.ok{background:var(--ok);color:#03210f;border:3px solid var(--ok);animation:pop .3s}
+.slot.no{background:var(--bad);color:#2a0300;border:3px solid var(--bad);text-decoration:line-through}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border-radius:999px;background:var(--deep);border:2px solid var(--line);font-size:21px;font-weight:600;padding:4px 18px}
+.chip:hover:not(:disabled){border-color:var(--sun);background:var(--line)}
+.chip.no{border-color:var(--bad);color:var(--bad);text-decoration:line-through}
+.chip.ok{background:var(--ok);border-color:var(--ok);color:#03210f}
+.ans{border-radius:16px;padding:14px 18px;font-size:clamp(22px,2.4vw,32px);font-weight:700;background:color-mix(in srgb,var(--ok) 18%,var(--deep));border:3px solid var(--ok);animation:pop .35s}
+.ans small{display:block;font-size:16px;color:var(--mute);font-weight:600}
+.ans ul{margin:4px 0 0;padding-left:1.2em;font-size:.82em}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;align-items:center;position:relative;z-index:1}
+.ctrl .arrow{width:64px;height:64px;border-radius:50%;font-size:30px;padding:0}
+.ctrl .arrow.next{background:var(--pink);margin-left:auto}
+.ctrl .ok{background:var(--ok);color:#03210f}
+.ctrl .bad{background:var(--bad);color:#2a0300}
+.ctrl .sun{background:var(--sun);color:#1a1300}
+.burst{position:absolute;width:14px;height:14px;border-radius:50%;pointer-events:none;z-index:5;animation:fly .9s ease-out forwards}
+@keyframes fly{to{transform:translate(var(--x),var(--y)) scale(.2);opacity:0}}
+</style>
+<div id="play">
+<main id="stage" aria-live="polite"></main>
+
+<style>
+aside{display:flex;flex-direction:column;gap:14px}
+.box{background:var(--card);border-radius:20px;padding:14px 16px}
+.box h3{margin:0 0 8px;font-size:18px;color:var(--mute);font-weight:600}
+.lane{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 8px;padding:8px 10px;border-radius:14px;border:3px solid transparent;transition:border-color .3s}
+.lane.turn{border-color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.lane.flash{animation:flash .9s}
+@keyframes flash{30%{background:color-mix(in srgb,var(--c) 45%,transparent)}}
+.lane .nm{font-weight:800;color:var(--c);font-size:19px}
+.lane .sc{font-size:34px;font-weight:800;line-height:1;text-align:right;grid-row:span 2}
+.track{height:30px;position:relative;border-radius:15px;background:var(--deep)}
+.track svg{position:absolute;top:1px;width:40px;height:28px;transition:left .6s cubic-bezier(.3,1.4,.5,1)}
+.pm{display:flex;gap:6px;grid-column:1/-1}
+.pm button{min-height:34px;padding:0 12px;font-size:16px}
+.pm span{margin-left:auto;font-size:14px;color:var(--mute);align-self:center}
+#clock{font-size:60px;font-weight:800;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+#clock.low{color:var(--bad);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+#bar{height:10px;border-radius:5px;background:var(--line);overflow:hidden;margin:8px 0}
+#bar i{display:block;height:100%;background:var(--sun);width:100%;transition:width 1s linear}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.row button{flex:1;padding:4px 8px}
+#pick{font-size:30px;font-weight:800;text-align:center;min-height:84px;display:grid;place-items:center;line-height:1.1}
+#pick b{color:var(--c)}
+</style>
+<aside>
+  <div class="box"><h3>Scoreboard</h3><div id="race"></div></div>
+  <div class="box">
+    <h3>Timer</h3>
+    <div id="clock">1:00</div>
+    <div id="bar"><i></i></div>
+    <div class="row" id="presets"></div>
+    <div class="row" style="margin-top:8px"><button id="tgo" class="sun" style="background:var(--sun);color:#1a1300">Start</button><button id="treset">Reset</button></div>
+  </div>
+  <div class="box">
+    <h3>Who answers?</h3>
+    <div id="pick">Every player gets a turn</div>
+    <div class="row"><button id="pickbtn" style="background:var(--sun);color:#1a1300">Pick a player</button></div>
+  </div>
+</aside>
+</div>
+
+<style>
+.intro{margin:12px auto auto;width:100%;text-align:center;display:grid;gap:14px;justify-items:center;max-width:760px}
+.intro .num{width:120px;height:120px;border-radius:50%;display:grid;place-items:center;font-size:64px;font-weight:800;background:var(--p);color:var(--deep);box-shadow:0 0 60px var(--p);animation:pop .5s}
+.intro h2{margin:0;font-size:clamp(40px,5vw,64px);line-height:1.05}
+.intro p{margin:0;font-size:22px}
+.intro .rule{background:var(--deep);border-radius:16px;padding:14px 20px;font-size:22px;text-align:left}
+.intro button{background:var(--pink);font-size:26px;padding:10px 40px;border-radius:999px}
+.found{display:flex;flex-wrap:wrap;gap:8px;font-size:clamp(26px,3vw,42px);font-weight:700;line-height:1.3}
+.w{background:none;padding:0 8px;min-height:0;font-size:inherit;border-radius:10px;font-weight:inherit}
+.w:hover{background:var(--line)}
+.w.hit{background:var(--ok);color:#03210f}
+.w.help{background:var(--sun);color:#1a1300}
+.w.miss{background:var(--bad);color:#2a0300}
+.banks{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.bk{background:var(--deep);border-radius:16px;padding:10px 12px;border-top:6px solid var(--c);display:grid;gap:8px;align-content:start}
+.chip.pick{border-color:var(--c);color:var(--c)}
+.chip.pick.sel{background:var(--c);color:var(--deep)}
+.pool .chip{font-size:22px}
+.bk.sel{box-shadow:0 0 0 3px var(--c)}
+.own{background:transparent;border:2px dashed var(--c);color:var(--c);min-height:38px;font-size:16px}
+.bk h4{margin:0;color:var(--c);font-size:20px;display:flex;justify-content:space-between}
+.bk form{display:flex;gap:6px}
+.bk input{flex:1;background:var(--card);border:2px solid var(--line);border-radius:10px;padding:4px 10px;font-size:18px}
+.bk form button{padding:0 14px;background:var(--c);color:var(--deep)}
+.bk .chips{gap:6px}
+.bk .chip{font-size:17px;padding:2px 6px 2px 12px;display:flex;gap:6px;align-items:center;min-height:36px;animation:pop .25s}
+.bk .chip button{min-height:28px;width:28px;padding:0;border-radius:50%;background:var(--line);font-size:14px}
+.rub{width:100%;border-collapse:collapse;font-size:20px}
+.rub th{text-align:left;color:var(--mute);font-size:16px;font-weight:600;padding:4px 8px}
+.rub td{padding:6px 8px;border-top:1px solid var(--line)}
+.rub td:first-child{font-weight:800;color:var(--c)}
+.step{display:inline-flex;align-items:center;gap:8px}
+.step button{min-height:38px;width:38px;padding:0}
+.step b{min-width:24px;text-align:center;font-size:24px}
+.star{background:var(--deep);border:2px solid var(--line);min-height:38px}
+.star.on{background:var(--sun);color:#1a1300;border-color:var(--sun)}
+.pts{font-size:28px;font-weight:800}
+.pod{display:flex;justify-content:center;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-top:10px}
+.pod div{background:var(--deep);border-top:8px solid var(--c);border-radius:14px 14px 0 0;padding:12px 18px;text-align:center;min-width:140px;display:flex;flex-direction:column;justify-content:flex-end;animation:grow .8s ease-out}
+@keyframes grow{from{transform:scaleY(.1);transform-origin:bottom}}
+.pod div b{display:block;font-size:48px;line-height:1}
+</style>
+
+<style>
+#modal{position:fixed;inset:0;background:#000b;display:none;place-items:center;padding:16px;z-index:9}
+#modal.on{display:grid}
+#modal form{background:var(--card);border-radius:24px;padding:24px;width:min(560px,100%);display:grid;gap:12px;max-height:94vh;overflow:auto}
+#modal h2{margin:0;color:var(--sun);font-size:34px;line-height:1.05}
+#modal label{display:grid;gap:4px;font-weight:600}
+#modal input,#modal select{background:var(--deep);border:2px solid var(--line);border-radius:12px;padding:8px 12px;font-size:18px}
+#names{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+</style>
+<div id="modal"><form id="setupForm">
+  <h2>Team setup</h2>
+  <p style="margin:0;color:var(--mute)">Students in each team number themselves 1, 2, 3 so the picker can call on everyone.</p>
+  <label>Number of teams <select id="nteams"><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option></select></label>
+  <label>Players in each team <input id="nplayers" type="number" min="2" max="10" value="5"></label>
+  <div id="names"></div>
+  <label><span><input id="steals" type="checkbox" checked> Allow steals (a wrong answer passes to the next team for 1 point)</span></label>
+  <label><span><input id="keep" type="checkbox"> Keep current scores</span></label>
+  <button type="submit" style="background:var(--sun);color:#1a1300">Start the mission</button>
+</form></div>
+
+<script>
+{
+const COLORS=['#4fc3ff','#ff8a3d','#c58bff','#2ed47a','#ff5fa2','#ffe14d'];
+const NAMES=['Comets','Rockets','Meteors','Satellites','Galaxies','Asteroids'];
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rocket=c=>`<svg viewBox="0 0 40 28" aria-hidden="true"><path d="M2 14 L9 9 L9 19 Z" fill="#ff8a3d"/><path d="M8 7 Q28 4 38 14 Q28 24 8 21 Z" fill="${c}"/><circle cx="26" cy="14" r="4" fill="#060a24"/><path d="M12 7 L8 1 L16 6 Z M12 21 L8 27 L16 22 Z" fill="${c}"/></svg>`;
+
+const ROUNDS=[
+{name:'Adverb Factory',page:'Page 104 · Spelling Boost',type:'adverb',pts:2,col:'#4fc3ff',
+ rule:'Find the <b>adjective</b> and turn it into an <b>adverb</b>: add <b>-ly</b>. If it ends in <b>-y</b>, change y to i first.',
+ how:'Teams take turns. Click the spelling the team chooses. A wrong answer passes to the next team as a steal.',
+ items:[
+  {q:'He gave a <u>clear</u> description of the scene.',s:'He described the scene',key:'clearly',opts:['clearely', 'cleary', 'clearlly']},
+  {q:'She was a <u>brilliant</u> actor.',s:'She acted',key:'brilliantly',opts:['brilliantely', 'brillianty', 'brilliantlly']},
+  {q:'He is a <u>persuasive</u> speaker.',s:'He speaks',key:'persuasively',opts:['persuasivly', 'persuasivelly', 'persuasiveley']},
+  {q:'She was a <u>wonderful</u> singer.',s:'She sang',key:'wonderfully',opts:['wonderfuly', 'wonderfullly', 'wonderfulley']},
+  {q:'He had a <u>funny</u> voice.',s:'He spoke',key:'funnily',opts:['funnyly', 'funily', 'funnly'],note:'funny → funn<b>i</b>ly'},
+  {q:'She is a <u>happy</u> astronaut.',s:'She smiled',key:'happily',opts:['happyly', 'hapily', 'happilly'],note:'happy → happ<b>i</b>ly'},
+  {q:'He is a <u>careful</u> pilot.',s:'He flew',key:'carefully',opts:['carefuly', 'carefullly', 'carefulley']},
+  {q:'Trap question: She is a <u>good</u> engineer.',s:'She works',key:'well',opts:['goodly', 'good', 'goodely'],note:'Good → well. This adverb is irregular.'}
+ ],extra:[
+  {q:'She is a <u>quiet</u> pilot.',s:'She spoke',key:'quietly',opts:['quitely','quietely','quiettly']},
+  {q:'He is an <u>angry</u> engineer.',s:'He shouted',key:'angrily',opts:['angryly','angerly','angrilly'],note:'angry → angr<b>i</b>ly'},
+  {q:'The spaceship was <u>slow</u>.',s:'The spaceship moved',key:'slowly',opts:['slowely','slowley','slowlly']},
+  {q:'The landing was <u>easy</u>.',s:'They landed',key:'easily',opts:['easyly','easly','easilly'],note:'easy → eas<b>i</b>ly'}
+ ]},
+{name:'One Strong Verb',page:'Page 104 · Skills Boost',type:'verb',pts:2,col:'#ff8a3d',
+ rule:'Replace the <b>verb + adverb</b> with <b>one precise verb</b> from the Verb Bank.',
+ how:'Teams take turns. Click the verb the team chooses and it drops into the sentence.',
+ bank:['hurried','raced','dashed','dropped','mumbled','wandered','sauntered','muttered','crashed','smashed','strolled','collapsed','shattered','whispered','fractured'],
+ items:[
+  {pre:'He ',slot:'walked quickly',post:' to school.',ok:['hurried','raced','dashed']},
+  {pre:'She ',slot:'walked slowly',post:' to school.',ok:['strolled','wandered','sauntered']},
+  {pre:'He ',slot:'fell suddenly',post:' to the ground.',ok:['collapsed','dropped','crashed']},
+  {pre:'‘I don’t want to,’ she ',slot:'said quietly',post:'.',ok:['whispered','muttered','mumbled']},
+  {pre:'His leg was ',slot:'seriously broken',post:'.',ok:['fractured','shattered','smashed']}
+ ],extra:[
+  {pre:'The glass ',slot:'broke loudly',post:' on the floor.',ok:['smashed','shattered','crashed']},
+  {pre:'They ',slot:'walked happily',post:' around the park.',ok:['strolled','wandered','sauntered']},
+  {pre:'He ',slot:'spoke unclearly',post:' under his breath.',ok:['mumbled','muttered']}
+ ]},
+{name:'Asteroid Alert',page:'Page 105 · Activity 3, question 1',type:'verb',pts:2,col:'#c58bff',
+ rule:'An astronaut steers through a cloud of asteroids. Replace the <b>verb</b> with a more powerful one.',
+ how:'Teams take turns. Click the verb the team chooses.',
+ bank:['hurried','sped','rushed','thumping','pounding','thudding','yelling','shouting','calling'],
+ items:[
+  {pre:'She ',slot:'went',post:' to the control panel.',ok:['rushed','hurried','sped']},
+  {pre:'Her heart was ',slot:'beating',post:'.',ok:['pounding','thumping','thudding']},
+  {pre:'The engineer was ',slot:'asking',post:' for help.',ok:['yelling','shouting','calling']}
+ ],extra:[
+  {pre:'The captain was ',slot:'saying',post:' orders to the crew.',ok:['shouting','yelling','calling']},
+  {pre:'The spaceship ',slot:'moved',post:' away from the asteroids.',ok:['sped','rushed','hurried']},
+  {pre:'Rocks were ',slot:'hitting',post:' the window.',ok:['thudding','pounding','thumping']}
+ ]},
+{name:'Verb Bank Builder',page:'Page 105 · Activity 3, question 2',type:'bank',time:180,col:'#2ed47a',
+ rule:'<b>Step 1:</b> find the 3 verbs. <b>Step 2:</b> every team builds a verb bank with new verbs for each one.',
+ how:'All teams play at once. Click a team, then the verbs it chooses. Each good verb gives 1 point; a wrong card gives none.',
+ items:[{text:'She stopped and looked out of the window, into the blackness of space. The asteroids were coming towards them.',verbs:['stopped','looked','coming'],help:['were'],good:['froze','halted','paused','stared','gazed','peered','hurtling','speeding','racing'],pool:['froze','gazed','slept','hurtling','halted','smiled','peered','speeding','paused','ate','stared','racing','sang'],
+  a:'<div class="chips" style="margin-bottom:8px"><span class="chip">stopped: froze, halted, paused</span><span class="chip">looked: stared, gazed, peered</span><span class="chip">coming: hurtling, speeding, racing</span></div>She <mark>froze</mark> and <mark>stared</mark> out of the window, into the blackness of space. The asteroids were <mark>hurtling</mark> towards them.'}]}
+];
+
+const mix=(a,seed)=>a.map((v,i)=>[v,Math.sin(seed*99+i*7.3)]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]);
+const chipRow=(list,ok,res)=>{const tried=S.tries[k()]||[];return `<div class="chips">${list.map(b=>`<button class="chip ${tried.includes(b)?(ok.includes(b)?'ok':'no'):''}" data-chip="${b}" ${res||tried.includes(b)?'disabled':''}>${b}</button>`).join('')}</div>`};
+const turnType=r=>r&&(r.type==='adverb'||r.type==='verb');
+const itemsOf=r=>{if(!turnType(r))return r.items;const n=S.teams.length||1,need=Math.ceil(r.items.length/n)*n;return [...r.items,...(r.extra||[]).map(x=>({...x,bonus:1}))].slice(0,need)};
+const owner=()=>((S.start||0)+S.item)%(S.teams.length||1);
+const TIE=[{q:'Give the adverb for <u>gentle</u>.',a:'<mark>gently</mark> (le → ly)'},{q:'Give one strong verb for <mark>ate quickly</mark>.',a:'<mark>gobbled</mark> / <mark>gulped</mark>'},{q:'Give the adverb for <u>lazy</u>.',a:'<mark>lazily</mark> (y → i)'},{q:'Give one strong verb for <mark>looked quickly</mark>.',a:'<mark>glanced</mark>'}];
+const fresh=()=>({teams:[],round:0,item:0,intro:true,shown:false,turn:0,steal:null,done:{},history:[],asked:{},res:{},slot:{},tries:{},found:[],banks:{},miss:{},bt:0,rub:{},votes:{},applied:{},start:null,steals:true,tie:null,tieN:0});
+let S=fresh();
+const KEY='verbMission2';
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=i=>document.getElementById(i);
+const k=()=>S.round+'-'+S.item;
+const R=()=>ROUNDS[S.round];
+
+let ac;const beep=(f,d=.15,w='sine')=>{try{ac=ac||new AudioContext();const o=ac.createOscillator(),g=ac.createGain();o.type=w;o.frequency.value=f;o.connect(g);g.connect(ac.destination);g.gain.setValueAtTime(.2,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);o.start();o.stop(ac.currentTime+d)}catch(e){}};
+const win=()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.18),i*90));
+const lose=()=>beep(160,.4,'sawtooth');
+
+function score(t,n,quiet){if(!S.teams[t]||!n)return;S.teams[t].score+=n;S.history.push([t,n]);if(!quiet)beep(n>0?880:240);drawRace();flash(t);save()}
+function flash(t){const l=document.querySelector(`.lane[data-t="${t}"]`);if(l){l.classList.remove('flash');void l.offsetWidth;l.classList.add('flash')}}
+function burst(c){const st=$('stage'),r=st.getBoundingClientRect();for(let i=0;i<26;i++){const b=document.createElement('i');b.className='burst';const a=Math.random()*6.28,d=120+Math.random()*220;b.style.cssText=`left:${r.width/2}px;top:${r.height/2}px;background:${i%3?c:'#ffc83d'};--x:${Math.cos(a)*d}px;--y:${Math.sin(a)*d}px`;st.appendChild(b);setTimeout(()=>b.remove(),950)}}
+function shake(){const s=$('stage');s.classList.remove('shake');void s.offsetWidth;s.classList.add('shake')}
+
+function drawMap(){
+ const list=[...ROUNDS.map((r,i)=>({i,name:r.name,col:r.col})),{i:'end',name:'Results',col:'#ffc83d'}];
+ $('map').innerHTML=list.map(p=>{const on=S.round===p.i,done=p.i!=='end'&&S.done[p.i];
+  return `<button class="pl ${on?'on':''} ${done?'done':''}" data-r="${p.i}" style="--p:${p.col}" aria-current="${on?'step':'false'}">${on?`<span class="ship">${rocket('#fff')}</span>`:''}<span class="orb">${p.i==='end'?'★':done&&!on?'✓':p.i+1}</span><span class="lb">${p.name}</span></button>`}).join('');
+}
+
+function drawRace(){
+ const max=Math.max(10,...S.teams.map(t=>t.score));const r=R();
+ $('race').innerHTML=S.teams.map((t,i)=>{const on=r&&!S.intro&&turnType(r)&&(S.steal??owner())===i&&!S.res[k()];let tc='';if(turnType(r)&&S.teams.length){const L=itemsOf(r).length,n=S.teams.length,per=L/n;let d=0;for(let q=0;q<L;q++)if((((S.start||0)+q)%n)===i&&S.res[S.round+'-'+q])d++;tc=`Turns ${d}/${per}`}
+  return `<div class="lane ${on?'turn':''}" data-t="${i}" style="--c:${t.c}"><span class="nm">${esc(t.name)}</span><span class="sc">${t.score}</span>
+  <div class="track">${`<span style="position:absolute;left:calc(${Math.max(0,t.score)/max} * (100% - 40px))">${rocket(t.c)}</span>`}</div>
+  <div class="pm"><button data-s="${i}" data-n="-1" aria-label="Minus one">−1</button><button data-s="${i}" data-n="1" aria-label="Plus one">+1</button><span>${on?(S.steal!=null?'Stealing':'Your turn'):tc}</span></div></div>`}).join('');
+}
+
+function introView(r){
+ return `<div class="intro in" style="--p:${r.col}"><div class="num">${S.round+1}</div><h2>${r.name}</h2><p style="color:var(--mute)">${r.page}</p><div class="rule">${r.rule}<br><span style="color:var(--mute);font-size:19px">${r.how}</span></div>
+ ${S.start==null?`<div id="spinbox" style="font-size:30px;font-weight:800;min-height:44px">Who starts?</div><button id="spin" style="background:var(--sun);color:#1a1300">Spin for the first team</button>`:`${S.round===0?`<p style="font-size:22px"><b style="color:${S.teams[S.start].c}">${esc(S.teams[S.start].name)}</b> start. Turns then go in order.</p>`:''}<button id="go">Start round</button>`}</div>`;
+}
+
+function dots(r){
+ const L=itemsOf(r);if(L.length<2)return '';
+ return `<nav class="dots" aria-label="Questions">${L.map((_,i)=>{const x=S.res[S.round+'-'+i];return `<button data-q="${i}" class="${i===S.item?'on':x?(x.by!=null?'ok':'x'):''}" aria-label="Question ${i+1}">${i+1}</button>`}).join('')}</nav>`;
+}
+
+function banner(r){
+ const res=S.res[k()];
+ if(res){const t=S.teams[res.by];return t?`<div class="banner" style="--c:${t.c}"><b>${esc(t.name)}</b> won ${res.pts} point${res.pts>1?'s':''}</div>`:`<div class="banner" style="--c:var(--bad)">No points this time</div>`}
+ const t=S.teams[S.steal??owner()];if(!t)return '';
+ return `<div class="banner" style="--c:${t.c}">${S.steal!=null?'Steal chance':'Question for'}: <b>${esc(t.name)}</b> · ${S.steal!=null?1:r.pts} point${S.steal!=null?'':'s'}</div>`;
+}
+
+function qView(r){
+ const it=itemsOf(r)[S.item],res=S.res[k()];let body='',ans='';
+ if(r.type==='adverb'){
+  const pick=S.slot[k()];
+  body=`<div class="q">${it.q}</div><div class="starter">${it.s} <span class="slot ${pick?(pick===it.key?'ok':'no'):''}">${pick||'?'}</span>.</div>
+  <p style="margin:0;color:var(--mute)">Which spelling is right?</p>${chipRow(mix([it.key,...it.opts],S.item+1),[it.key],res)}`;
+  ans=`${it.s} <mark>${it.key}</mark>.${it.note?`<small>${it.note}</small>`:''}`;
+ }
+ if(r.type==='verb'){
+  const pick=S.slot[k()],tried=S.tries[k()]||[];
+  const cls=pick?(it.ok.includes(pick)?'ok':'no'):'';
+  body=`<div class="q">${it.pre}<span class="slot ${cls}">${pick||it.slot}</span>${it.post}</div>
+  ${chipRow(r.bank,it.ok,res)}`;
+  ans=`${it.pre}<mark>${it.ok.join('</mark> / <mark>')}</mark>${it.post}`;
+ }
+ if(r.type==='bank'){
+  const words=it.text.split(' ');
+  body=`<p style="margin:0;color:var(--mute)">Step 1: click each word the class says is a verb.</p>
+  <div class="found">${words.map((w,i)=>{const c=w.replace(/\W/g,'').toLowerCase(),f=S.found.includes(i);return `<button class="w ${f?(it.verbs.includes(c)?'hit':it.help.includes(c)?'help':'miss'):''}" data-w="${i}">${w}</button>`}).join(' ')}</div>`;
+  const bt=S.teams[S.bt]?S.bt:0,mine=S.banks[bt]||[],miss=S.miss[bt]||[];
+  body+=`<p style="margin:0;color:var(--mute)">Step 2: click a team, then click the verbs it chooses.</p>
+  <div class="chips">${S.teams.map((t,i)=>`<button class="chip pick ${i===bt?'sel':''}" data-bt="${i}" style="--c:${t.c}">${esc(t.name)}</button>`).join('')}</div>
+  <div class="chips pool">${it.pool.map(v=>`<button class="chip ${mine.includes(v)?'ok':miss.includes(v)?'no':''}" data-pool="${v}" ${mine.includes(v)||miss.includes(v)?'disabled':''}>${v}</button>`).join('')}</div>
+  <div class="banks">${S.teams.map((t,i)=>{const b=S.banks[i]||[];return `<div class="bk ${i===bt?'sel':''}" style="--c:${t.c}"><h4>${esc(t.name)}<span>${b.length}</span></h4>
+   <div class="chips">${b.map((v,j)=>`<span class="chip">${esc(v)}<button data-rm="${i}:${j}" aria-label="Remove">✕</button></span>`).join('')}</div>
+   <button class="own" data-own="${i}">+1 own idea</button></div>`}).join('')}</div>`;
+  ans=it.a;
+ }
+ if(r.type==='story'){
+  body=`<div class="q">What happens next?</div><div class="chips">${it.idea.map(b=>`<span class="chip">${b}</span>`).join('')}</div>
+  <table class="rub"><thead><tr><th>Team</th><th>Sentences</th><th>Powerful verbs</th><th>Votes received</th><th>Points</th></tr></thead><tbody>
+  ${S.teams.map((t,i)=>{const x=S.rub[i]||{s:0,v:0};return `<tr style="--c:${t.c}"><td>${esc(t.name)}</td>
+   <td><span class="step"><button data-rub="${i}:s:-1" aria-label="Fewer sentences">−</button><b>${x.s}</b><button data-rub="${i}:s:1" aria-label="More sentences">+</button></span></td>
+   <td><span class="step"><button data-rub="${i}:v:-1" aria-label="Fewer verbs">−</button><b>${x.v}</b><button data-rub="${i}:v:1" aria-label="More verbs">+</button></span></td>
+   <td><span class="step"><button data-vote="${i}:-1" aria-label="Remove vote">−</button><b>${S.votes[i]||0}</b><button data-vote="${i}:1" aria-label="Add vote">+</button></span>${topVote(i)?' <span style="color:var(--sun)">★ +2</span>':''}</td>
+   <td class="pts">${rubPts(i)}</td></tr>`}).join('')}</tbody></table>`;
+  ans=it.a;
+ }
+ const all=r.type==='bank'||r.type==='story';
+ return `<div class="qtop"><h2>${r.name}</h2>${dots(r)}</div>
+ ${all?`<div class="banner" style="--c:${r.col}">All teams play at once</div>`:banner(r)}${it.bonus?'<p style="margin:0;color:var(--mute)">Extra question so every team gets the same number of turns.</p>':''}
+ ${body}
+ ${S.shown?`<div class="ans">${all?'<small>Example answer</small>':''}${ans}</div>`:''}
+ <div class="ctrl">
+  <button class="arrow" id="prev" aria-label="Back">←</button>
+  ${all?`<button class="sun" id="rtime">Start ${r.time/60}-minute timer</button>`:`<button class="ok" id="right" ${res?'disabled':''}>✓ Correct</button><button class="bad" id="wrong" ${res?'disabled':''}>✗ Wrong</button>`}
+  <button id="show">${S.shown?'Hide':'Show'} answer</button>
+  <button class="arrow next" id="next" aria-label="Next">→</button>
+ </div>`;
+}
+
+function endView(){
+ const r=[...S.teams].sort((a,b)=>b.score-a.score),top=r[0]?.score||1;
+ const tied=S.teams.map((t,i)=>({...t,i})).filter(t=>t.score===r[0]?.score);
+ if(S.tie!=null){const q=TIE[S.tie];return `<div class="intro in" style="--p:var(--sun)"><h2>Tie-break</h2><p>${tied.map(t=>`<b style="color:${t.c}">${esc(t.name)}</b>`).join(' and ')}: each team whispers its answer to the teacher. The first correct team wins the point.</p>
+  <div class="q">${q.q}</div>${S.shown?`<div class="ans">${q.a}</div>`:''}<div class="ctrl" style="justify-content:center"><button id="show">${S.shown?'Hide':'Show'} answer</button>${tied.map(t=>`<button data-tw="${t.i}" style="background:${t.c};color:#060a24">${esc(t.name)} +1</button>`).join('')}<button id="tieback">Back</button></div></div>`}
+ if(tied.length>1&&r[0].score>0)return `<div class="intro in" style="--p:var(--sun)"><h2>It’s a draw</h2><p style="font-size:26px">${tied.map(t=>`<b style="color:${t.c}">${esc(t.name)}</b>`).join(' and ')} have ${r[0].score} points each.</p><button id="tie" style="background:var(--sun);color:#1a1300">Tie-break question</button></div>`;
+ return `<div class="intro in" style="--p:var(--sun)"><h2>Mission complete</h2><p style="font-size:30px"><b style="color:${r[0]?.c}">${esc(r[0]?.name||'')}</b> win the mission</p>
+ <div class="pod">${r.map((t,i)=>`<div style="--c:${t.c};height:${115+Math.max(0,t.score)/top*70}px">${i+1}${['st','nd','rd'][i]||'th'}<b>${t.score}</b>${esc(t.name)}</div>`).join('')}</div>
+ <div class="rule">Exit question: <b>Why is one precise verb often better than a verb + adverb?</b></div>
+ <button id="again">New game</button></div>`;
+}
+
+const topVote=i=>{const m=Math.max(0,...S.teams.map((_,j)=>S.votes[j]||0));return m>0&&(S.votes[i]||0)===m};
+const rubPts=i=>{const x=S.rub[i]||{s:0,v:0};return x.s+x.v+(topVote(i)?2:0)};
+function applyRub(){S.teams.forEach((_,i)=>{const d=rubPts(i)-(S.applied[i]||0);if(d){S.applied[i]=rubPts(i);score(i,d,true)}})}
+
+function drawStage(){
+ const st=$('stage');
+ st.innerHTML=S.round==='end'?endView():S.intro?introView(R()):qView(R());
+}
+function render(){drawMap();drawRace();drawStage();save()}
+
+function nextTurn(){S.steal=null}
+function attempt(ok){
+ const r=R();if(S.res[k()])return;
+ const t=S.steal??owner();
+ if(ok){const p=S.steal!=null?1:r.pts;S.res[k()]={by:t,pts:p};S.shown=true;nextTurn();stopTimer();render();score(t,p,true);win();burst(S.teams[t].c)}
+ else{lose();shake();
+  if(S.steals&&S.steal==null&&S.teams.length>1)S.steal=(owner()+1)%S.teams.length;
+  else{S.res[k()]={by:null};S.shown=true;nextTurn()}
+  render();autoTime()}
+}
+
+function go(d){
+ if(S.round==='end'){if(d>0)return;S.round=ROUNDS.length-1;S.item=0;S.intro=false}
+ else if(S.intro){if(d>0){if(S.start==null)return;S.intro=false}else if(S.round>0){S.round--;S.item=itemsOf(ROUNDS[S.round]).length-1;S.intro=false}}
+ else{
+  S.item+=d;
+  if(S.item>=itemsOf(R()).length){S.done[S.round]=1;S.round++;S.item=0;S.intro=true;if(S.round>=ROUNDS.length){S.round='end';beep(784,.4)}}
+  else if(S.item<0){S.item=0;S.intro=true}
+ }
+ S.shown=false;S.steal=null;render();autoTime();
+}
+
+$('stage').addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const id=b.id;
+ if(id==='go'){if(S.start==null)return;S.intro=false;render();autoTime()}
+ if(id==='spin')spinStart();
+ if(id==='tie'){S.tie=(S.tieN++)%TIE.length;render()}
+ if(id==='tieback'){S.tie=null;render()}
+ if(b.dataset.tw!=null){score(+b.dataset.tw,1,true);win();burst(S.teams[+b.dataset.tw].c);S.tie=null;render()}
+ if(id==='show'){S.shown=!S.shown;render()}
+ if(id==='next')go(1);
+ if(id==='prev')go(-1);
+ if(id==='right')attempt(true);
+ if(id==='wrong')attempt(false);
+ if(id==='rtime'){setTimer(R().time);startTimer()}
+ if(id==='again'){const keep=S.teams.map(t=>({...t,score:0})),st=S.steals;S=fresh();S.teams=keep;S.steals=st;render()}
+ if(b.dataset.q){S.item=+b.dataset.q;S.shown=!!S.res[k()];S.steal=null;render();autoTime()}
+ if(b.dataset.chip){const it=itemsOf(R())[S.item],c=b.dataset.chip;S.slot[k()]=c;(S.tries[k()]=S.tries[k()]||[]).push(c);attempt((it.ok||[it.key]).includes(c))}
+ if(b.dataset.bt!=null){S.bt=+b.dataset.bt;beep(520,.08);render()}
+ if(b.dataset.pool){const it=R().items[0],v=b.dataset.pool,t=S.teams[S.bt]?S.bt:0;if(it.good.includes(v)){(S.banks[t]=S.banks[t]||[]).push(v);render();score(t,1,true);win()}else{(S.miss[t]=S.miss[t]||[]).push(v);lose();render();shake()}}
+ if(b.dataset.own!=null){const t=+b.dataset.own;(S.banks[t]=S.banks[t]||[]).push('own idea');render();score(t,1,true);win()}
+ if(b.dataset.w!=null){const i=+b.dataset.w,f=S.found;f.includes(i)?f.splice(f.indexOf(i),1):f.push(i);const it=R().items[0],w=b.textContent.replace(/\W/g,'').toLowerCase();if(f.includes(i))it.verbs.includes(w)?win():it.help.includes(w)?beep(600):lose();render()}
+ if(b.dataset.rm){const [t,j]=b.dataset.rm.split(':').map(Number);S.banks[t].splice(j,1);score(t,-1,true);render()}
+ if(b.dataset.rub){const [t,f,n]=b.dataset.rub.split(':');const i=+t,x=S.rub[i]=S.rub[i]||{s:0,v:0},max=f==='s'?4:3;x[f]=Math.max(0,Math.min(max,x[f]+ +n));applyRub();beep(700,.08);render()}
+ if(b.dataset.vote){const [t,n]=b.dataset.vote.split(':').map(Number);S.votes[t]=Math.max(0,(S.votes[t]||0)+n);applyRub();beep(n>0?760:300,.1);render()}
+});
+
+
+$('race').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(b)score(+b.dataset.s,+b.dataset.n)});
+$('map').addEventListener('click',e=>{const b=e.target.closest('[data-r]');if(!b)return;S.round=b.dataset.r==='end'?'end':+b.dataset.r;S.item=0;S.intro=S.round!=='end';S.shown=false;S.steal=null;$('pick').textContent='Every player gets a turn';beep(520,.1);render();autoTime()});
+$('undo').onclick=()=>{const h=S.history.pop();if(h){S.teams[h[0]].score-=h[1];render()}};
+$('fs').onclick=()=>{try{document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}};
+
+$('pickbtn').onclick=()=>{
+ const r=R(),turnRound=r&&(r.type==='adverb'||r.type==='verb')&&!S.intro;
+ const ti=turnRound?(S.steal??owner()):Math.floor(Math.random()*S.teams.length);
+ const t=S.teams[ti];if(!t)return;
+ let used=S.asked[ti]||[];if(used.length>=t.players)used=[];
+ const pool=[...Array(t.players)].map((_,i)=>i+1).filter(n=>!used.includes(n));
+ const n=pool[Math.floor(Math.random()*pool.length)];
+ S.asked[ti]=[...used,n];save();
+ let c=0;$('pickbtn').disabled=true;
+ const spin=setInterval(()=>{const f=1+Math.floor(Math.random()*t.players);beep(400+c*30,.05);
+  $('pick').innerHTML=`<span style="--c:${t.c}"><b>${esc(t.name)}</b><br>Player ${++c<14?f:n}</span>`;
+  if(c>=14){clearInterval(spin);$('pickbtn').disabled=false;beep(988,.3)}},70);
+};
+
+let total=60,left=60,tick=null;
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+function drawClock(){$('clock').textContent=fmt(left);$('clock').classList.toggle('low',left<=10&&left>0);$('bar').firstChild.style.width=(left/total*100)+'%';$('tgo').textContent=tick?'Pause':'Start'}
+function setTimer(s){clearInterval(tick);tick=null;total=left=s;drawClock()}
+function stopTimer(){clearInterval(tick);tick=null;drawClock()}
+function autoTime(){const r=R();if(!r||S.intro||S.round==='end'){stopTimer();return}
+ if(turnType(r)){if(S.res[k()])stopTimer();else{setTimer(30);startTimer()}}else if(r.time)setTimer(r.time)}
+function timeUp(){const r=R();if(r&&turnType(r)&&!S.intro&&!S.res[k()]){$('pick').innerHTML='<b style="color:var(--bad)">Time is up</b>';attempt(false)}}
+function spinStart(){const n=S.teams.length,pick=Math.floor(Math.random()*n);let c=0;$('spin').disabled=true;
+ const iv=setInterval(()=>{const i=c<20?c%n:pick,t=S.teams[i];$('spinbox').innerHTML=`<b style="color:${t.c}">${esc(t.name)}</b>`;beep(420+c*20,.05);
+  if(++c>20){clearInterval(iv);S.start=pick;win();burst(t.c);setTimeout(render,900)}},90)}
+function startTimer(){if(tick){clearInterval(tick);tick=null;drawClock();return}if(left<=0)left=total;tick=setInterval(()=>{left--;if(left<=5&&left>0)beep(700,.08);if(left<=0){clearInterval(tick);tick=null;beep(330,.8);shake();drawClock();timeUp();return}drawClock()},1000);drawClock()}
+$('presets').innerHTML=[30,60,120,300].map(s=>`<button data-t="${s}">${s<60?s+'s':s/60+' min'}</button>`).join('');
+$('presets').onclick=e=>{const b=e.target.closest('[data-t]');if(b)setTimer(+b.dataset.t)};
+$('tgo').onclick=startTimer;$('treset').onclick=()=>setTimer(total);
+
+function drawNames(){const n=+$('nteams').value;$('names').innerHTML=[...Array(n)].map((_,i)=>`<label>Team ${i+1}<input id="tn${i}" value="${esc(S.teams[i]?.name||NAMES[i])}"></label>`).join('')}
+$('nteams').onchange=drawNames;
+$('setup').onclick=()=>{$('steals').checked=S.steals!==false;$('nteams').value=S.teams.length||4;$('nplayers').value=S.teams[0]?.players||5;drawNames();$('modal').classList.add('on')};
+$('setupForm').onsubmit=e=>{e.preventDefault();const n=+$('nteams').value,p=Math.max(1,Math.min(10,+$('nplayers').value||5)),keep=$('keep').checked;
+ const teams=[...Array(n)].map((_,i)=>({name:$('tn'+i).value.trim()||NAMES[i],c:COLORS[i],players:p,score:keep?(S.teams[i]?.score||0):0}));
+ if(!keep){const t=teams;S=fresh();S.teams=t}else{S.teams=teams;if(S.start!=null&&S.start>=n)S.start=0}S.steals=$('steals').checked;
+ $('modal').classList.remove('on');render()};
+
+document.addEventListener('keydown',e=>{
+ if(e.target.matches('input,select')||$('modal').classList.contains('on'))return;
+ if(e.key===' '){e.preventDefault();if(S.intro)go(1);else{S.shown=!S.shown;render()}}
+ if(e.key==='ArrowRight')go(1);
+ if(e.key==='ArrowLeft')go(-1);
+ if(e.key==='t'||e.key==='T')startTimer();
+});
+
+function start(d){
+ if(d&&d.teams&&d.teams.length)S={...fresh(),...d};
+ else{try{const x=JSON.parse(localStorage.getItem(KEY));if(x&&x.teams&&x.teams.length)S={...fresh(),...x}}catch(e){}}
+ if(S.round!=='end'&&!(S.round in ROUNDS)){S.round='end';S.intro=false}
+ drawClock();
+ if(!S.teams.length){S.teams=NAMES.slice(0,4).map((n,i)=>({name:n,c:COLORS[i],players:5,score:0}));drawNames();$('modal').classList.add('on')}
+ render();
+}
+window.claude?.hot?.snapshot?.(()=>S);
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
