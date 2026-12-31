@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Metamorphosis – revision game 2, pp. 59–101</title>
+<style>
+:root{
+  --bg:#1c1814; --panel:#2a241e; --panel2:#352d25; --ink:#f3ead9; --muted:#bfb19a;
+  --accent:#d9a441; --accent2:#7fb3a6; --red:#d0644f; --green:#6fae6a; --line:#4a3f33;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:"Segoe UI",system-ui,Arial,sans-serif}
+body{display:flex;flex-direction:column}
+button{font:inherit;cursor:pointer}
+/* top bar */
+#bar{display:flex;align-items:center;gap:14px;padding:10px 20px;background:#14110e;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#bar .title{font-weight:700;letter-spacing:.5px;color:var(--accent);margin-right:auto;font-size:18px}
+.team{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+.team input{width:90px;background:transparent;border:none;color:var(--ink);font-weight:600;font-size:15px}
+.team .stars{color:var(--accent);font-weight:700;min-width:44px;text-align:center;font-size:17px}
+.team button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:6px;width:28px;height:28px;padding:0}
+/* stage */
+#stage{flex:1;overflow:auto;padding:26px 48px 20px}
+.slide{display:none;max-width:1250px;margin:0 auto;animation:fade .4s}
+.slide.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1}}
+h1{font-size:54px;margin:.2em 0;font-family:Georgia,serif}
+h2{font-size:38px;margin:.1em 0 .4em;font-family:Georgia,serif;color:var(--accent)}
+.tag{display:inline-block;background:var(--accent2);color:#10201c;font-weight:700;border-radius:20px;padding:4px 14px;font-size:15px;letter-spacing:.5px}
+p,li{font-size:24px;line-height:1.45}
+.muted{color:var(--muted)}
+.big{font-size:30px}
+.row{display:flex;gap:22px;flex-wrap:wrap}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px 24px}
+/* nav */
+#nav{display:flex;align-items:center;justify-content:center;gap:16px;padding:10px;background:#14110e;border-top:1px solid var(--line)}
+#nav button{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 22px;font-size:18px}
+#dots{display:flex;gap:6px}
+#dots span{width:11px;height:11px;border-radius:50%;background:var(--line);cursor:pointer}
+#dots span.on{background:var(--accent)}
+.btn{background:var(--accent);color:#1c1814;border:none;border-radius:12px;padding:12px 26px;font-size:22px;font-weight:700}
+.btn.ghost{background:var(--panel2);color:var(--ink);border:1px solid var(--line)}
+/* scenes */
+.scene-wrap{display:grid;grid-template-columns:1.25fr 1fr;gap:26px;align-items:center}
+.scene-svg{width:100%;border-radius:16px;border:1px solid var(--line);background:#2b2520}
+.scene-cap h3{font-size:30px;margin:.2em 0;font-family:Georgia,serif}
+.scene-cap .para{color:var(--accent2);font-weight:700;font-size:18px}
+.scene-cap p{font-size:24px}
+.scene-ctrl{display:flex;gap:10px;align-items:center;margin-top:16px;flex-wrap:wrap}
+.scene-ctrl .btn{font-size:18px;padding:10px 16px;white-space:nowrap}
+.scene-ctrl .count{color:var(--muted);font-size:18px;margin-left:8px}
+.think{background:var(--panel2);border-left:5px solid var(--accent);padding:12px 16px;border-radius:8px;font-size:22px;margin-top:10px;display:none}
+.think.show{display:block;animation:fade .4s}
+/* legs animation */
+.leg{transform-box:fill-box;transform-origin:50% 100%;animation:wig .35s infinite alternate ease-in-out}
+.leg:nth-child(2n){animation-delay:.17s}
+.leg:nth-child(3n){animation-duration:.27s}
+.calm .leg{animation-duration:1.4s}
+@keyframes wig{from{transform:rotate(-14deg)}to{transform:rotate(14deg)}}
+.rain line{animation:rain .8s linear infinite}
+@keyframes rain{from{transform:translateY(-30px)}to{transform:translateY(30px)}}
+.rock{animation:rock 1.2s ease-in-out infinite alternate;transform-box:view-box;transform-origin:300px 250px}
+@keyframes rock{from{transform:rotate(-4deg)}to{transform:rotate(4deg)}}
+.knock{animation:knock .6s ease-in-out infinite alternate}
+@keyframes knock{from{opacity:.25}to{opacity:1}}
+.shake{animation:shake .25s infinite}
+@keyframes shake{0%{transform:translate(0,0)}50%{transform:translate(3px,-2px)}100%{transform:translate(-2px,1px)}}
+/* order game */
+.order-list{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ev{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:16px 18px;font-size:22px;display:flex;gap:14px;align-items:center;cursor:pointer;transition:.2s}
+.ev:hover{border-color:var(--accent)}
+.ev .n{min-width:44px;height:44px;border-radius:50%;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent)}
+.ev.right{border-color:var(--green)}
+.ev.wrong{border-color:var(--red)}
+/* flip cards */
+.flips{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+.flip{perspective:900px;height:190px;cursor:pointer}
+.flip .in{position:relative;width:100%;height:100%;transition:transform .55s;transform-style:preserve-3d}
+.flip.on .in{transform:rotateY(180deg)}
+.flip .f,.flip .b{position:absolute;inset:0;backface-visibility:hidden;border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;border:1px solid var(--line)}
+.flip .f{background:var(--panel);font-size:24px;font-family:Georgia,serif}
+.flip .f small{display:block;color:var(--muted);font-family:"Segoe UI",sans-serif;font-size:15px;margin-top:8px}
+.flip .b{background:#24372f;transform:rotateY(180deg);font-size:21px}
+.flip .b b{color:var(--accent);font-size:24px;margin-bottom:6px}
+/* votes */
+.vote-q{font-size:30px;font-family:Georgia,serif;margin:.2em 0 .6em}
+.opts{display:grid;gap:12px}
+.opt{display:grid;grid-template-columns:52px 1fr 70px 120px;align-items:center;gap:12px;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:10px 14px}
+.opt .letter{width:44px;height:44px;border-radius:10px;background:var(--panel2);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:var(--accent)}
+.opt .txt{font-size:22px}
+.opt .bar{height:10px;border-radius:6px;background:var(--accent2);width:0;transition:width .3s;grid-column:2/3}
+.opt .num{font-size:26px;font-weight:800;text-align:center}
+.opt .pm{display:flex;gap:6px}
+.opt .pm button{width:52px;height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);font-size:22px}
+.opt.correct{border-color:var(--green);background:#243325}
+.opt.incorrect{opacity:.55}
+.vote-ctrl{display:flex;gap:12px;margin-top:16px;align-items:center;flex-wrap:wrap}
+.feedback{font-size:22px;margin-top:12px;padding:12px 16px;border-radius:10px;background:var(--panel2);display:none}
+.feedback.show{display:block;animation:fade .4s}
+/* tf quick fire */
+.tf{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:14px 18px;margin-bottom:12px}
+.tf .s{font-size:23px}
+.tf button{border:none;border-radius:10px;padding:10px 20px;font-size:20px;font-weight:700}
+.tf .t{background:#2f4a33;color:#cfeccb}.tf .f{background:#4e2b25;color:#f2c9bf}
+.tf.ok{border-color:var(--green)}.tf.no{border-color:var(--red)}
+.tf .why{grid-column:1/-1;color:var(--muted);font-size:19px;display:none}
+.tf.ok .why,.tf.no .why{display:block}
+/* timer */
+.timer{display:inline-flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:8px 14px}
+.timer .t{font-size:34px;font-weight:800;font-variant-numeric:tabular-nums;min-width:96px;text-align:center}
+.timer button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:17px}
+.timer.done .t{color:var(--red);animation:knock .4s infinite alternate}
+/* word hunt */
+.hunt{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.chip{background:var(--panel);border:2px solid var(--line);border-radius:30px;padding:10px 18px;font-size:21px;cursor:pointer}
+.chip.hit{background:#2f4a33;border-color:var(--green)}
+.chip.miss{background:#4e2b25;border-color:var(--red);text-decoration:line-through}
+/* plans */
+.plans{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.plan{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.plan h4{font-size:24px;margin:.1em 0 .4em;color:var(--accent)}
+.plan .res{display:none;margin-top:10px;font-size:20px;padding:10px 12px;border-radius:10px}
+.plan.open .res{display:block;animation:fade .4s}
+.plan .res.bad{background:#4e2b25}.plan .res.meh{background:#4a4024}
+.plan .vb{display:flex;gap:8px;margin-top:10px}
+.plan .vb button{flex:1;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:8px;padding:8px;font-size:17px}
+.plan .vb .c{font-weight:800}
+/* meter */
+.meter{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.side{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:18px}
+.side h4{font-size:26px;margin:0 0 10px}
+.side ul{margin:0;padding-left:22px}
+.side li{font-size:20px;display:none}
+.side li.show{display:list-item;animation:fade .4s}
+/* misc */
+.center{text-align:center}
+.hint{font-size:17px;color:var(--muted)}
+.ex{font-size:26px;font-family:Georgia,serif;background:var(--panel);border:2px dashed var(--accent);border-radius:16px;padding:22px 26px;margin:14px 0}
+textarea{width:100%;min-height:120px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;font-size:22px;padding:14px;font-family:inherit}
+@media (max-width:900px){.scene-wrap,.meter{grid-template-columns:1fr}.plans{grid-template-columns:1fr}.order-list{grid-template-columns:1fr}#stage{padding:18px}}
+.rooms{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}
+.rm{background:var(--panel);border:2px solid var(--line);border-radius:16px;padding:16px;min-height:200px;cursor:pointer;transition:.2s}
+.rm:hover{border-color:var(--accent)}.rm.mid{cursor:default;background:#2f2a22}.rm.bad{border-color:var(--red)}
+.rm h4{font-size:24px;margin:0 0 12px;color:var(--accent)}.rm .slot{display:flex;flex-wrap:wrap;gap:8px}
+.pc.fixed{background:#3d3226;border:2px solid var(--line);border-radius:30px;padding:10px 18px;font-size:21px}
+.slide{position:relative}
+.reset-slide{position:absolute;top:0;right:0;background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:8px 16px;font-size:17px}
+.reset-slide:hover{border-color:var(--accent)}
+.mini{background:var(--panel2);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:16px}
+.menu{display:flex;flex-wrap:wrap;gap:12px;margin-top:12px}.menu .chip{font-size:23px;padding:12px 22px}.menu .tagx{color:var(--accent)}
+
+.team input{width:78px}
+.flip .f small{font-size:18px!important;line-height:1.35}
+#whys{grid-template-columns:repeat(3,1fr);gap:14px}#stage{padding-top:18px}
+.pics{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.sides{display:grid;grid-template-columns:1fr 1fr;gap:18px}.sd{background:var(--panel);border:2px solid var(--line);border-radius:14px;overflow:hidden}.sd img{width:100%;height:170px;object-fit:cover;display:block}.sd .in2{padding:12px 18px}.sd h4{margin:0;font-size:27px;color:var(--accent)}.sd .tm{font-size:22px;font-weight:700;min-height:30px}.sd .ev2{display:none;font-size:19px;line-height:1.45;margin-top:8px}.sd.open .ev2{display:block}
+.pic{position:relative;background:var(--panel);border:3px solid var(--line);border-radius:14px;overflow:hidden;cursor:pointer;padding:0;color:var(--ink);text-align:left}
+.pic img{width:100%;display:block}.pic span{display:block;padding:8px 12px;font-size:18px}
+.pic .n{position:absolute;top:8px;left:8px;width:46px;height:46px;border-radius:50%;padding:0;background:var(--green);color:#10201c;font-weight:800;font-size:25px;display:none;align-items:center;justify-content:center}
+.pic.right{border-color:var(--green)}.pic.right .n{display:flex}.pic.wrong{border-color:var(--red);animation:shake .25s 2}
+.say{background:var(--panel);border:2px solid var(--line);border-radius:14px;padding:12px 18px;margin-bottom:10px}
+.say .q{font-size:24px;font-family:Georgia,serif;display:flex;justify-content:space-between;gap:20px;align-items:center;flex-wrap:wrap}
+.say .bs{display:flex;gap:8px}.say .bs button{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 16px;font-size:18px;font-weight:600}
+.say .bs .y{background:#2f4a33;border-color:var(--green)}.say .bs .x{background:#4e2b25;border-color:var(--red)}
+.say .why{display:none;color:var(--muted);font-size:19px;margin-top:6px}.say.ok .why{display:block}.say.ok{border-color:var(--green)}
+.proofnav{display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap}.proofnav button{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:10px;padding:8px 20px;font-size:19px;font-weight:700}.proofnav button.on{border-color:var(--accent);color:var(--accent)}
+.cast{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.who{background:var(--panel);border:2px solid var(--line);border-radius:14px;overflow:hidden}.who img{width:100%;display:block}.who .in2{padding:12px 16px}
+.who h4{margin:0;font-size:25px;color:var(--accent)}.who .tm{font-size:21px;font-weight:700;min-height:30px;margin:4px 0}.who .ev2{display:none;font-size:18px;line-height:1.4;margin-top:8px}.who.open .ev2{display:block}
+@media (max-width:900px){.pics,.cast{grid-template-columns:1fr 1fr}}
+
+.stagebox{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px 30px;min-height:230px}
+.clue{font-size:44px;font-family:Georgia,serif;line-height:1.25;margin:.2em 0}.ans{font-size:44px;font-weight:800;color:var(--accent);min-height:62px;margin-top:10px}.ans small{font-size:22px;color:var(--muted);font-weight:400;margin-left:12px}
+.pgno{color:var(--accent2);font-weight:700;font-size:24px;margin:0}
+.fix{display:none;font-size:30px;line-height:1.4;background:#24372f;border-radius:12px;padding:14px 20px;margin-top:14px}.fix.show{display:block;animation:fade .4s}
+.cats{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;margin-top:18px}.cats button,.so{background:var(--panel2);color:var(--ink);border:2px solid var(--line);border-radius:12px;font-size:26px;padding:14px;font-weight:700}
+.cats .y,.so.y{background:#2f4a33;border-color:var(--green)}.cats .x,.so.x{background:#4e2b25;border-color:var(--red)}
+.sat{display:grid;grid-template-columns:1fr 1fr;gap:22px}.sat .txt{font-size:26px;line-height:1.5}.sat .qq{font-size:23px;font-weight:700;color:var(--accent);margin:0 0 12px}
+.so{display:flex;gap:14px;width:100%;text-align:left;font-size:22px;font-weight:500;padding:12px 16px;margin-bottom:10px;align-items:center}.so b{color:var(--accent);font-size:25px}
+.blank{display:inline-block;width:130px;border-bottom:3px solid var(--accent)}
+.sat table{border-collapse:collapse;font-size:23px;margin-bottom:6px}.sat td,.sat th{border:1px solid var(--line);padding:7px 18px;text-align:center}.sat small{color:var(--muted);font-size:17px}
+.vote-ctrl .btn{font-size:20px;padding:10px 20px}h2{font-size:34px}
+@media (max-width:900px){.sat{grid-template-columns:1fr}.cats{grid-template-columns:1fr 1fr}}
+</style></head><body>
+<div id="bar"><div class="title">Revision 2 · pp. 59–101</div><div id="teams"></div></div>
+<div id="stage">
+<section class="slide" data-name="Start"><span class="tag">GRADE 10 · REVISION GAME 2 · THE WHOLE STORY</span>
+<div class="row" style="align-items:center"><div style="flex:1.3;min-width:320px"><h1>Do you know the whole story?</h1><p class="big muted" style="margin-top:0">The Metamorphosis · pages 59–101</p><button class="btn" id="fsBtn" onclick="toggleFS()" style="font-size:24px;padding:14px 30px">Full screen</button></div></div>
+<div class="row" style="margin-top:22px"><div class="card" style="flex:1;min-width:300px"><h2 style="font-size:28px">Today</h2><p style="margin:0">1. Word duel<br>2. Fix the lie<br>3. Who said it?<br>4. SAT showdown</p></div>
+<div class="card" style="flex:1;min-width:300px"><h2 style="font-size:28px">Teams</h2><p style="margin:0 0 10px">Click a team name to rename it. Use <b>+</b> and <b>–</b> to give stars.</p><div class="row" style="gap:10px"><button class="btn ghost" onclick="setTeams(2)">2</button><button class="btn ghost" onclick="setTeams(3)">3</button><button class="btn ghost" onclick="setTeams(4)">4</button><button class="btn ghost" onclick="setTeams(5)">5</button><button class="btn ghost" onclick="setTeams(6)">6</button><button class="btn ghost" onclick="resetStars()">Reset stars</button></div></div></div></section>
+<section class="slide" data-name="Word duel"><span class="tag">ROUND 1 · BOOKS OPEN · 1 STAR EACH, +1 FOR A GOOD SENTENCE</span><h2>Word duel</h2><p style="margin-top:-8px">Read the meaning, find the word on that <b>page</b> and write it. All teams <b>hold it up together</b>.</p>
+<div class="stagebox"><p class="pgno" id="wn"></p><p class="clue" id="wq"></p><div class="ans" id="wa"></div></div><div class="vote-ctrl"><button class="btn ghost" onclick="W.go(-1)">↶ Previous</button><button class="btn" onclick="W.go(1)">Next →</button><button class="btn ghost" onclick="W.hint()">First letter</button><button class="btn ghost" onclick="W.rev()">Show / hide the word</button><div data-timer="30"></div></div></section>
+<section class="slide" data-name="Fix the lie"><span class="tag">ROUND 2 · BOOKS OPEN · 1 STAR FOR THE FIX, +1 FOR THE PAGE</span><h2>Fix the lie</h2><p style="margin-top:-8px">This sentence is <b>false</b>. Correct it and find the page that proves it.</p>
+<div class="stagebox"><p class="pgno" id="ln"></p><p class="clue" id="lq" style="font-size:38px"></p><div class="fix" id="la"></div></div><div class="vote-ctrl"><button class="btn ghost" onclick="L.go(-1)">↶ Previous</button><button class="btn" onclick="L.go(1)">Next →</button><button class="btn ghost" onclick="L.rev()">Show / hide the truth</button><div data-timer="60"></div></div></section>
+<section class="slide" data-name="Who said it"><span class="tag">ROUND 3 · 1 STAR FOR THE SPEAKER, +1 FOR WHAT IS HAPPENING</span><h2>Who said it?</h2><p style="margin-top:-8px">Name the speaker. Then say <b>what is happening</b> at that moment.</p>
+<div class="stagebox"><p class="pgno" id="cn"></p><p class="clue" id="cq" style="font-size:36px"></p><div class="cats" id="cc"></div><div class="fix" id="ca"></div></div><div class="vote-ctrl"><button class="btn ghost" onclick="C.go(-1)">↶ Previous</button><button class="btn" onclick="C.go(1)">Next →</button><button class="btn ghost" onclick="C.rev()">Show / hide what is happening</button><div data-timer="45"></div></div></section>
+<section class="slide" data-name="SAT tips"><span class="tag">BEFORE ROUND 4</span><h2>How to beat an SAT question</h2><div class="flips" style="grid-template-columns:repeat(2,1fr)">
+<div class="flip" onclick="this.classList.toggle(&#39;on&#39;)"><div class="in"><div class="f">1. Read the question first<small>tap to flip</small></div><div class="b"><b>Know what to look for</b>Is it asking for a meaning, the main idea or a detail?</div></div></div><div class="flip" onclick="this.classList.toggle(&#39;on&#39;)"><div class="in"><div class="f">2. Stay inside the text<small>tap to flip</small></div><div class="b"><b>Only the text counts</b>An answer can be true in the story and still be wrong for this text.</div></div></div><div class="flip" onclick="this.classList.toggle(&#39;on&#39;)"><div class="in"><div class="f">3. Kill the wrong answers<small>tap to flip</small></div><div class="b"><b>Cross them out</b>Find one word that makes each wrong answer wrong.</div></div></div><div class="flip" onclick="this.classList.toggle(&#39;on&#39;)"><div class="in"><div class="f">4. Put it back<small>tap to flip</small></div><div class="b"><b>Check the blank</b>Read the whole sentence again with your answer in it.</div></div></div></div></section>
+<section class="slide" data-name="SAT showdown"><span class="tag">ROUND 4 · 1 STAR EACH, +1 FOR EXPLAINING A WRONG ANSWER</span><h2>SAT showdown <span class="pgno" id="sn" style="font-family:'Segoe UI',sans-serif;margin-left:12px"></span></h2>
+<div class="sat"><div class="card txt" id="st"></div><div><p class="qq" id="sq"></p><div id="so"></div></div></div><div class="fix" id="sa" style="font-size:22px"></div><div class="vote-ctrl"><button class="btn ghost" onclick="S.go(-1)">↶ Previous</button><button class="btn" onclick="S.go(1)">Next →</button><button class="btn ghost" onclick="S.undo()">↶ Undo answer</button><div data-timer="60"></div></div></section>
+<section class="slide" data-name="Finish"><span class="tag">FINISH</span><h2>Final scores</h2><div class="row" id="finalScores"></div>
+<div class="ex">Three words I still don’t know: <b>__________</b>, <b>__________</b>, <b>__________</b></div><p><b style="color:var(--accent)">Tonight:</b> learn those three words and read their pages again.</p></section>
+</div>
+<div id="nav"><button onclick="go(cur-1)">← Back</button><div id="dots"></div><button onclick="go(cur+1)">Next →</button></div>
+<script>
+const store={get(k,d){try{const v=localStorage.getItem('metarev2_'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('metarev2_'+k,JSON.stringify(v))}catch(e){}}};
+/* ---------- teams ---------- */
+const NAMES=['Team A','Team B','Team C','Team D','Team E','Team F'];
+let teams=store.get('teams',NAMES.slice(0,4).map(n=>({n,s:0})));
+function setTeams(k){k=Math.max(2,Math.min(6,k));teams=NAMES.slice(0,k).map((n,i)=>teams[i]||{n,s:0});saveTeams();drawTeams();}
+function saveTeams(){store.set('teams',teams);drawFinal();}
+function drawTeams(){const el=document.getElementById('teams');el.style.display='flex';el.style.gap='10px';el.innerHTML='';
+  teams.forEach((t,i)=>{const d=document.createElement('div');d.className='team';
+    d.innerHTML=`<input value="${t.n}"><button>–</button><span class="stars">★ ${t.s}</span><button>+</button>`;
+    d.querySelector('input').onchange=e=>{t.n=e.target.value;saveTeams()};
+    const b=d.querySelectorAll('button');b[0].onclick=()=>{t.s=Math.max(0,t.s-1);saveTeams();drawTeams()};
+    b[1].onclick=()=>{t.s++;saveTeams();drawTeams()};el.appendChild(d)});drawFinal();}
+function drawFinal(){const el=document.getElementById('finalScores');if(!el)return;
+  const max=Math.max(...teams.map(t=>t.s));
+  el.innerHTML=teams.map(t=>`<div class="card center" style="min-width:180px;${t.s===max&&max>0?'border-color:var(--accent)':''}"><div class="big">${t.n}</div><div style="font-size:44px;color:var(--accent);font-weight:800">★ ${t.s}</div>${t.s===max&&max>0?'<div><b>Winner</b></div>':''}</div>`).join('');}
+
+/* ---------- navigation ---------- */
+const slides=[...document.querySelectorAll('.slide')];let cur=0;
+const dots=document.getElementById('dots');
+slides.forEach((s,i)=>{const d=document.createElement('span');d.title=s.dataset.name;d.onclick=()=>go(i);dots.appendChild(d)});
+function go(i){if(i<0||i>=slides.length)return;cur=i;slides.forEach((s,j)=>s.classList.toggle('on',j===i));
+  [...dots.children].forEach((d,j)=>d.classList.toggle('on',j===i));document.getElementById('stage').scrollTop=0;}
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA')return;
+  if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1);});
+function toggleFS(){try{if(!document.fullscreenElement){(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement)}else{(document.exitFullscreen||document.webkitExitFullscreen).call(document)}}catch(e){}}
+document.addEventListener('fullscreenchange',()=>{document.getElementById('fsBtn').textContent=document.fullscreenElement?'Exit full screen':'Full screen'});
+function show(id){document.getElementById(id).classList.toggle('show')}
+/* ---------- undo / reset for every slide ---------- */
+const slideResets=new Map();
+function onReset(el,fn){const s=(typeof el==='string'?document.getElementById(el):el).closest('.slide');if(!slideResets.has(s))slideResets.set(s,[]);slideResets.get(s).push(fn);}
+function resetSlide(s){s.querySelectorAll('.think.show,.feedback.show').forEach(e=>e.classList.remove('show'));
+  s.querySelectorAll('.flip.on').forEach(e=>e.classList.remove('on'));
+  s.querySelectorAll('.tf').forEach(e=>e.classList.remove('ok','no'));
+  s.querySelectorAll('.chip.hit,.chip.miss').forEach(e=>{if(!e.classList.contains('pc'))e.classList.remove('hit','miss')});
+  s.querySelectorAll('.timer').forEach(t=>t.querySelectorAll('button')[1].click());
+  (slideResets.get(s)||[]).forEach(f=>f());}
+function addResetButtons(){slides.forEach((s,i)=>{if(i===0||s.querySelector('.reset-slide'))return;
+  if(!s.querySelector('.think,.feedback,.flip,.tf,.chip,.timer,.opt,.ev,.plan,.rm')&&!slideResets.has(s))return;
+  const b=document.createElement('button');b.className='reset-slide';b.textContent='↺ Reset this slide';b.onclick=()=>resetSlide(s);s.prepend(b);});}
+
+
+/* ---------- timers ---------- */
+document.querySelectorAll('[data-timer]').forEach(el=>{const total=+el.dataset.timer;let left=total,iv=null;
+  el.innerHTML=`<div class="timer"><span class="t"></span><button>Start</button><button>Reset</button></div>`;
+  const box=el.firstChild,t=box.querySelector('.t'),[bs,br]=box.querySelectorAll('button');
+  const draw=()=>{t.textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0')};draw();
+  bs.onclick=()=>{if(iv){clearInterval(iv);iv=null;bs.textContent='Start';return}
+    bs.textContent='Pause';iv=setInterval(()=>{left--;draw();if(left<=0){clearInterval(iv);iv=null;box.classList.add('done');bs.textContent='Start'}},1000)};
+  br.onclick=()=>{clearInterval(iv);iv=null;left=total;box.classList.remove('done');bs.textContent='Start';draw()};});
+
+
+const $=id=>document.getElementById(id);
+const VOC=[["melancholy", "sad, gloomy", 60], ["impractical", "not possible or not sensible to do", 60], ["dissipate", "slowly disappear, fade away", 62], ["occupational illness", "a sickness caused by your job", 62], ["incessantly", "without stopping", 62], ["agitation", "nervous, wild movement", 62], ["frantic", "wild with fear or worry", 62], ["arbitrary", "random, without a reason or plan", 62], ["reservation", "a doubt or worry", 63], ["distress", "unhappiness or pain", 64], ["diminutive", "very small, tiny", 64], ["equilibrium", "balance", 64], ["absurd", "silly, makes no sense", 64], ["condemned", "forced to suffer something bad", 64], ["scoundrels", "dishonest, bad people", 64], ["conspicuous", "easy to notice, standing out", 64], ["fretwork", "decorative woodworking", 65], ["indisposition", "a small illness, feeling unwell", 65], ["stubborn", "refuses to change his mind", 65], ["pigheadedness", "stubbornness", 66], ["premonition", "a feeling that something bad will happen", 66], ["imminent", "about to happen very soon", 67], ["subdued", "quiet, soft", 67], ["exertion", "hard physical effort", 68], ["composure", "calmness", 69], ["foresight", "the ability to see what will happen", 70], ["amelioration", "making something better", 71], ["relentlessly", "without stopping or showing mercy", 72], ["aversion", "strong dislike", 74], ["tranquility", "peace and calm", 74], ["hesitant", "unsure, not ready to act", 74], ["compelled", "forced", 74], ["invalid", "a very sick person", 75], ["delicacy", "kindness and care for others' feelings", 75], ["asphyxiation", "not being able to breathe", 76], ["hearsay", "what other people tell you", 76], ["oath", "a serious promise", 77], ["conservatory", "a school for music", 78], ["futile", "useless, with no chance of success", 78], ["listlessly", "without energy or interest", 78], ["frugality", "careful saving of money", 78], ["sufficient", "enough", 79], ["considerate", "thinking of others’ feelings", 80], ["immobile", "not moving", 80], ["intolerable", "too unpleasant to bear", 80], ["restrained", "held back", 81], ["diversion", "something you do for fun", 81], ["confined", "kept in one place", 82], ["pierced", "went through sharply, hurt deeply", 82], ["monotonous", "boring, always the same", 82], ["abandoned", "left alone, deserted", 82], ["intervening", "in between", 82], ["coverlet", "a bed cover", 82], ["splotch", "a big, messy mark", 84], ["grazed", "touched lightly", 87], ["travail", "very hard, painful work", 89], ["indifferent", "not caring at all", 90], ["lodgers", "people who pay to live in a room in your home", 92], ["recital", "a small concert, often by one person", 93], ["compromise", "a deal where each side gives up something", 96], ["torment", "great pain or suffering", 96], ["prospects", "chances of a good future", 101]],LIES=[["Mother smiles when she sees Gregor on the wall.", "She <b>screams and faints</b>.", 84], ["Father comes home in his old pajamas.", "He is wearing a <b>blue uniform with gold buttons</b>.", 86], ["Father throws books at Gregor.", "He throws <b>apples</b>. One sticks in Gregor’s back.", 87], ["Grete finds a job as a nurse.", "She works as a <b>salesgirl</b>.", 88], ["Two women rent a room in the apartment.", "<b>Three men</b> move in. They are the lodgers.", 92], ["Grete plays the piano for the lodgers.", "She plays the <b>violin</b>.", 94], ["Father is the first one to say that they must get rid of “it”.", "<b>Grete</b> says it first.", 96], ["The doctor finds Gregor dead in the evening.", "The <b>cleaning woman</b> finds him <b>early in the morning</b>.", 98], ["At the end, the family wants to stay in the same apartment.", "They want a <b>smaller and cheaper</b> one in a better place.", 101]],CR=[["“What a demanding job I’ve chosen!”", "Gregor", "He is still in bed, thinking about his work.", 60], ["“There he goes on again.”", "Father", "He hears Gregor’s head hit the door while the family is talking.", 78], ["“Let me go to Gregor. He’s my unlucky son!”", "Mother", "She wants to visit him, but the others hold her back.", 81], ["“Gregor has broken loose.”", "Grete", "Father has just come home, and Mother has fainted.", 85], ["“Close the door, Grete.”", "Mother", "The women want to sit together in the evening without Gregor.", 90], ["“This goes no further, all right?”", "Cleaning woman", "She is holding up a chair because Gregor is coming at her.", 91], ["“How these lodgers stuff themselves, and I am dying.”", "Gregor", "He is watching the lodgers eat dinner.", 93], ["“We must try to get rid of it.”", "Grete", "The lodgers have cancelled their room after they saw Gregor.", 96], ["“Get out of my apartment immediately.”", "Father", "Gregor is dead, and Father sends the lodgers away.", 99]],SAT=[["Meaning in the text", "The goalkeeper jumped as high as he could. His hand only <u>grazed</u> the ball, and it flew into the net.", "As used in the text, what does “grazed” most nearly mean?", ["threw back", "held tightly", "touched lightly", "looked at"], 2, "“Only” is the clue. If he had held it, it would not be a goal. (Our word from p. 87)"], ["Best word", "Ali wanted to play for an hour. His mother said ten minutes. In the end they reached a <span class=\"blank\"></span>: half an hour.", "Which choice completes the text with the most logical and precise word?", ["compromise", "recital", "torment", "prospect"], 0, "Each side gave up something, and they met in the middle. (Our word from p. 96)"], ["Job of a sentence", "Gregor remembers his father as a tired man who could hardly walk. <u>Now the man in front of him stands straight, in a blue uniform with gold buttons.</u> Gregor can hardly believe it is the same person.", "Which choice best describes the function of the underlined sentence?", ["It explains why Father is late.", "It describes the clothes that Gregor wants.", "It gives the reason for Father’s anger.", "It shows how much Father has changed."], 3, "“Remembers” and “now” compare the old Father with the new one. The text says nothing about being late or angry. (p. 86)"], ["Main idea", "Mother sews until late at night. Grete works in a shop all day and studies in the evening. Father falls asleep in his chair, still in his uniform. Nobody has much time for Gregor now.", "Which choice best states the main idea of the text?", ["Grete works harder than her parents do.", "The family is too busy and tired to look after Gregor.", "Father does not like his new uniform.", "Mother is teaching Grete how to sew."], 1, "Every sentence is about work or being tired, and the last one shows the result. A is about only one person. (pp. 88–89)"], ["Find the detail", "Grete used to choose Gregor’s food carefully. Now she quickly pushes any food into his room with her foot before she goes to work. In the evening she sweeps it out and does not look to see if he has eaten.", "According to the text, what does Grete do in the evening?", ["She chooses new food for Gregor.", "She pushes food into the room.", "She sweeps the food out of the room.", "She checks how much Gregor has eaten."], 2, "B is a trap: she does that before work. D is the opposite of the text. (p. 90)"], ["Read the table", "<table><tr><th>Student</th><th>Week 1</th><th>Week 4</th></tr><tr><td>Mona</td><td>10</td><td>25</td></tr><tr><td>Yousef</td><td>15</td><td>30</td></tr><tr><td>Salma</td><td>20</td><td>15</td></tr></table><small>Minutes of reading each day (imaginary data)</small><br>A teacher says that most of these students read more in Week 4 than in Week 1.", "Which choice best uses the table to support the teacher’s claim?", ["Mona and Yousef went from 10 and 15 minutes to 25 and 30.", "Salma read for 20 minutes in Week 1 and 15 in Week 4.", "Yousef read more than Mona did in Week 4.", "In Week 1, Salma read more than the other students."], 0, "You need two students, and both weeks. B is true, but it goes against the claim."], ["Finish the idea", "The lodgers ask Grete to play her violin for them. At first they stand close to her. After a short time they walk to the window, talk quietly and smoke. This suggests that <span class=\"blank\"></span>", "Which choice most logically completes the text?", ["they want to learn the violin.", "they are afraid of the music.", "they have seen Gregor.", "they are no longer interested."], 3, "They move away and talk, so they have stopped listening. The text doesn’t mention Gregor. (p. 94)"], ["Linking words", "The lodgers find Grete’s music boring and turn away. <span class=\"blank\"></span> Gregor loves it so much that he crawls into the living room.", "Which choice completes the text with the most logical transition?", ["For example,", "In contrast,", "As a result,", "In other words,"], 1, "The two reactions are opposite: they are bored, but he loves it. (p. 94)"], ["Best quotation", "A student writes that Grete no longer thinks of Gregor as her brother.", "Which quotation best illustrates the student’s claim?", ["“We must try to get rid of it.”", "“Close the door, Grete.”", "“If only he understood us.”", "“Get out of my apartment immediately.”"], 0, "She says “it”, not “him”. Mother says B, and Father says C and D. (p. 96)"], ["Structure", "For months the family has lived with fear, hard work and silence. Now Gregor is dead. They take the day off, ride a tram into the warm sun and talk about a new apartment.", "Which choice best describes the overall structure of the text?", ["It asks a question and then answers it.", "It compares two different families.", "It moves from a dark time to a hopeful one.", "It explains the steps of a difficult job."], 2, "The word “Now” is the turning point. After it, everything gets lighter. (pp. 100–101)"]],CATS=['Gregor','Grete','Mother','Father','Cleaning woman'];
+const mix=n=>{const a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const stopT=id=>$(id).closest('.slide').querySelectorAll('.timer button')[1].click();
+function deck(n,el,draw){return{i:0,go(d){const k=this.i+d;if(k<0||k>=n)return;this.i=k;stopT(el);draw()},reset(){this.i=0;draw()}}}
+let ord=mix(VOC.length),wst=0;
+const W=deck(VOC.length,'wq',()=>{wst=0;dW()});
+function dW(){const v=VOC[ord[W.i]];$('wn').textContent='Word '+(W.i+1)+' of '+VOC.length+' · look on page '+v[2];$('wq').textContent=v[1];$('wa').innerHTML=wst===2?v[0]:wst===1?v[0][0]+' …':''}
+W.hint=()=>{wst=wst===1?0:1;dW()};W.rev=()=>{wst=wst===2?0:2;dW()};
+const L=deck(LIES.length,'lq',()=>{const v=LIES[L.i];$('ln').textContent='Lie '+(L.i+1)+' of '+LIES.length;$('lq').textContent=v[0];$('la').innerHTML=v[1]+' <span class="muted">(p. '+v[2]+')</span>';$('la').classList.remove('show')});L.rev=()=>show('la');
+const C=deck(CR.length,'cq',()=>{const v=CR[C.i];$('cn').textContent='Quote '+(C.i+1)+' of '+CR.length+'';$('cq').textContent=v[0];$('ca').innerHTML=v[2]+' <span class="muted">(p. '+v[3]+')</span>';$('ca').classList.remove('show');
+ $('cc').innerHTML=CATS.map(c=>'<button>'+c+'</button>').join('');[...$('cc').children].forEach((b,k)=>b.onclick=()=>{if(b.className){b.className='';return}b.className=CATS[k]===v[1]?'y':'x'})});C.rev=()=>show('ca');
+const S=deck(SAT.length,'sq',()=>{const v=SAT[S.i];$('sn').textContent='Question '+(S.i+1)+' of '+SAT.length+' · '+v[0];$('st').innerHTML=v[1];$('sq').textContent=v[2];$('sa').innerHTML='<b>'+'ABCD'[v[4]]+'.</b> '+v[5];$('sa').classList.remove('show');
+ $('so').innerHTML=v[3].map((o,k)=>'<button class="so"><b>'+'ABCD'[k]+'</b><span>'+o+'</span></button>').join('');[...$('so').children].forEach((b,k)=>b.onclick=()=>{const ok=k===v[4];b.className='so '+(ok?'y':'x');if(ok)$('sa').classList.add('show')})});
+S.undo=()=>{[...$('so').children].forEach(b=>b.className='so');$('sa').classList.remove('show')};
+onReset('wq',()=>{ord=mix(VOC.length);W.reset()});onReset('lq',()=>L.reset());onReset('cq',()=>C.reset());onReset('sq',()=>S.reset());
+[W,L,C,S].forEach(d=>d.reset());
+function resetStars(){teams.forEach(t=>t.s=0);saveTeams();drawTeams()}
+drawTeams();addResetButtons();go(0);
+</script></body></html>
